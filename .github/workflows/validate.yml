@@ -1,0 +1,36 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install tooling
+        run: |
+          pip install -r requirements.txt
+          pip install --no-deps pySigma-backend-kusto==1.0.1 pySigma-backend-elasticsearch==2.1.1 pySigma-backend-opensearch==2.0.3
+
+      - name: Sigma syntax and validators
+        run: sigma check --fail-on-issues rules/sigma
+
+      - name: Tests (metadata, conversions, synthetic events, YARA samples, KQL/CQL structure)
+        run: pytest -q
+
+      - name: Generated files are up to date
+        run: |
+          python tools/convert.py
+          python tools/build_docs.py --check
+          git diff --exit-code converted/ || (echo "converted/ is out of date: run python tools/convert.py" && exit 1)
