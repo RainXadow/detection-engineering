@@ -1,0 +1,1 @@
+file.path:*\\Microsoft\\Windows\\Start\ Menu\\Programs\\Startup\\* AND (file.path:(*.bat OR *.cmd OR *.vbs OR *.vbe OR *.js OR *.jse OR *.wsf OR *.ps1 OR *.hta OR *.exe OR *.scr))

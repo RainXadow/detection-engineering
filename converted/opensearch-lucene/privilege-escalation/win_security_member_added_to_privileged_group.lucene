@@ -1,0 +1,1 @@
+winlog.channel:Security AND ((event.code:(4728 OR 4732 OR 4756)) AND (winlog.event_data.TargetUserName:(Administrators OR "Domain Admins" OR "Enterprise Admins" OR "Schema Admins" OR "Account Operators" OR "Backup Operators" OR "Server Operators" OR DnsAdmins)))

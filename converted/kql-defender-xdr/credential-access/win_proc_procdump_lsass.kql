@@ -1,0 +1,5 @@
+// Generated from rules/sigma/credential-access/win_proc_procdump_lsass.yml by tools/convert.py - do not edit.
+// LSASS Dumped With ProcDump
+
+DeviceProcessEvents
+| where (((FolderPath endswith "\\procdump.exe" or FolderPath endswith "\\procdump64.exe") or ProcessVersionInfoOriginalFileName =~ "procdump") and ProcessCommandLine contains "lsass") or (ProcessCommandLine contains " -ma " and ProcessCommandLine contains "lsass")

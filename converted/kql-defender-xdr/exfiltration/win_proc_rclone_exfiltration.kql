@@ -1,0 +1,5 @@
+// Generated from rules/sigma/exfiltration/win_proc_rclone_exfiltration.yml by tools/convert.py - do not edit.
+// Rclone Used to Copy Data to a Remote
+
+DeviceProcessEvents
+| where (ProcessCommandLine contains " copy " or ProcessCommandLine contains " sync " or ProcessCommandLine contains " move " or ProcessCommandLine contains " copyto ") and ((FolderPath endswith "\\rclone.exe" or ProcessVersionInfoOriginalFileName =~ "rclone.exe") or (ProcessCommandLine contains "--transfers" or ProcessCommandLine contains "--multi-thread-streams" or ProcessCommandLine contains "--no-check-certificate" or ProcessCommandLine contains "--ignore-existing" or ProcessCommandLine contains "--auto-confirm" or ProcessCommandLine contains "--max-age"))

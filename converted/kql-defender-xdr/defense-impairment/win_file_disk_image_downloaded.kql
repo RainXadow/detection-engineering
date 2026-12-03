@@ -1,0 +1,5 @@
+// Generated from rules/sigma/defense-impairment/win_file_disk_image_downloaded.yml by tools/convert.py - do not edit.
+// Disk Image File Downloaded by a Browser or Mail Client
+
+DeviceFileEvents
+| where (InitiatingProcessFolderPath endswith "\\chrome.exe" or InitiatingProcessFolderPath endswith "\\msedge.exe" or InitiatingProcessFolderPath endswith "\\firefox.exe" or InitiatingProcessFolderPath endswith "\\brave.exe" or InitiatingProcessFolderPath endswith "\\OUTLOOK.EXE") and (FolderPath endswith ".iso" or FolderPath endswith ".img" or FolderPath endswith ".vhd" or FolderPath endswith ".vhdx")

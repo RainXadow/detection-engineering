@@ -1,0 +1,5 @@
+// Generated from rules/sigma/execution/win_proc_wmic_process_call_create.yml by tools/convert.py - do not edit.
+// Process Created Through WMIC
+
+DeviceProcessEvents
+| where (FolderPath endswith "\\wmic.exe" or ProcessVersionInfoOriginalFileName =~ "wmic.exe") and (ProcessCommandLine contains "process" and ProcessCommandLine contains "call" and ProcessCommandLine contains "create")

@@ -1,0 +1,5 @@
+// Generated from rules/sigma/stealth/win_proc_system_binary_unexpected_location.yml by tools/convert.py - do not edit.
+// Windows System Process Name Running From an Unexpected Location
+
+DeviceProcessEvents
+| where (FolderPath endswith "\\svchost.exe" or FolderPath endswith "\\lsass.exe" or FolderPath endswith "\\services.exe" or FolderPath endswith "\\csrss.exe" or FolderPath endswith "\\winlogon.exe" or FolderPath endswith "\\wininit.exe" or FolderPath endswith "\\smss.exe" or FolderPath endswith "\\taskhostw.exe" or FolderPath endswith "\\lsm.exe") and (not((FolderPath startswith "C:\\Windows\\System32\\" or FolderPath startswith "C:\\Windows\\SysWOW64\\" or FolderPath startswith "C:\\Windows\\WinSxS\\" or FolderPath startswith "\\SystemRoot\\System32\\")))

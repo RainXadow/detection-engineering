@@ -1,0 +1,695 @@
+{
+  "name": "detection-engineering coverage",
+  "versions": {
+    "attack": "20",
+    "navigator": "5.1.0",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Techniques covered by the rules in this repository. Score = number of rules.",
+  "techniques": [
+    {
+      "techniqueID": "T1003.001",
+      "score": 6,
+      "comment": "CQL: LSASS Dump Through comsvcs.dll MiniDump\nSigma: LSASS Dumped With ProcDump\nSigma: LSASS Memory Dump Through comsvcs.dll MiniDump\nSigma: Mimikatz Module Commands in a Command Line\nSigma: Suspicious Process Access to LSASS\nYARA: HackTool_Mimikatz_Strings",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1003.002",
+      "score": 1,
+      "comment": "Sigma: SAM, SYSTEM or SECURITY Hive Saved With reg.exe",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1003.003",
+      "score": 1,
+      "comment": "Sigma: Active Directory Database (ntds.dit) Extraction",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1003.004",
+      "score": 1,
+      "comment": "Sigma: SAM, SYSTEM or SECURITY Hive Saved With reg.exe",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1003.006",
+      "score": 3,
+      "comment": "Sigma: DCSync - Directory Replication Requested by a Non-Computer Account\nSigma: Mimikatz Module Commands in a Command Line\nYARA: HackTool_Mimikatz_Strings",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1016",
+      "score": 1,
+      "comment": "Sigma: Windows Discovery Tool Executed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1018",
+      "score": 1,
+      "comment": "Sigma: Domain Trust or Domain Controller Discovery With nltest",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1021.001",
+      "score": 1,
+      "comment": "Sigma: RDP Logon From a Public IP Address",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1021.002",
+      "score": 2,
+      "comment": "Sigma: Impacket-Style Remote Command Execution Output Redirect\nSigma: Process Started by the PsExec Service",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1021.003",
+      "score": 1,
+      "comment": "Sigma: Impacket-Style Remote Command Execution Output Redirect",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1027",
+      "score": 1,
+      "comment": "YARA: Script_JScript_Dropper_Obfuscated",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1027.002",
+      "score": 1,
+      "comment": "YARA: Packer_UPX_Sections",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1027.010",
+      "score": 2,
+      "comment": "CQL: Encoded PowerShell Command Line\nSigma: PowerShell Launched With an Encoded Command",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1033",
+      "score": 1,
+      "comment": "Sigma: Windows Discovery Tool Executed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1036.003",
+      "score": 1,
+      "comment": "Sigma: Renamed Dual-Use Tool Detected by Original File Name",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1036.005",
+      "score": 1,
+      "comment": "Sigma: Windows System Process Name Running From an Unexpected Location",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1047",
+      "score": 3,
+      "comment": "Sigma: Impacket-Style Remote Command Execution Output Redirect\nSigma: Process Created Through WMIC\nSigma: WMI Provider Host Spawning a Shell or LOLBin",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1048",
+      "score": 1,
+      "comment": "Sigma: Rclone Used to Copy Data to a Remote",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1053.003",
+      "score": 1,
+      "comment": "Sigma: Cron Configuration Modified Outside the Package Manager",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1053.005",
+      "score": 2,
+      "comment": "Sigma: Scheduled Task Created With a Suspicious Action\nSigma: Scheduled Task Registered With Suspicious Content (Event 4698)",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1055",
+      "score": 1,
+      "comment": "YARA: PE_Remote_Process_Injection_Imports",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1057",
+      "score": 1,
+      "comment": "CQL: Rare Parent-Child Process Pairs (Hunting) (hunting)",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1059",
+      "score": 1,
+      "comment": "CQL: Rare Parent-Child Process Pairs (Hunting) (hunting)",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1059.001",
+      "score": 6,
+      "comment": "CQL: Encoded PowerShell Command Line\nKQL: Encoded PowerShell That Connects to a Public IP Within Five Minutes\nSigma: Office Application Spawning a Shell or Script Host\nSigma: PowerShell Download and Execute in One Command Line\nSigma: PowerShell Launched With an Encoded Command\nYARA: Script_PowerShell_Download_Cradle",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1059.003",
+      "score": 1,
+      "comment": "Sigma: Office Application Spawning a Shell or Script Host",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1059.004",
+      "score": 1,
+      "comment": "Sigma: Download Piped Directly Into a Linux Shell",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1059.005",
+      "score": 2,
+      "comment": "Sigma: Script Host Running a Script From a User-Writable Folder\nYARA: Maldoc_VBA_AutoExec_With_Shell",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1059.007",
+      "score": 2,
+      "comment": "Sigma: Script Host Running a Script From a User-Writable Folder\nYARA: Script_JScript_Dropper_Obfuscated",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1069",
+      "score": 1,
+      "comment": "Sigma: Windows Discovery Tool Executed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1069.002",
+      "score": 1,
+      "comment": "Sigma: Active Directory Reconnaissance With AdFind or SharpHound",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1070.003",
+      "score": 1,
+      "comment": "Sigma: Linux Shell History Deleted or Disabled",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1071.001",
+      "score": 2,
+      "comment": "KQL: Encoded PowerShell That Connects to a Public IP Within Five Minutes\nSigma: LOLBin Making an Outbound Connection to a Public IP",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1078.002",
+      "score": 1,
+      "comment": "Sigma: Member Added to a Privileged Group",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1078.004",
+      "score": 2,
+      "comment": "KQL: Entra ID Impossible Travel Between Successful Sign-ins\nKQL: Entra ID MFA Fatigue - Repeated MFA Failures Followed by Success",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1082",
+      "score": 2,
+      "comment": "Sigma: Burst of Discovery Commands by One User\nSigma: Windows Discovery Tool Executed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1087",
+      "score": 1,
+      "comment": "Sigma: Burst of Discovery Commands by One User",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1087.002",
+      "score": 1,
+      "comment": "Sigma: Active Directory Reconnaissance With AdFind or SharpHound",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098",
+      "score": 3,
+      "comment": "CQL: Local User Created or Added to Administrators With net.exe\nSigma: Account Created or Added to a Group With net.exe\nSigma: Member Added to a Privileged Group",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098.001",
+      "score": 1,
+      "comment": "Sigma: Credential Added to an Entra ID Application or Service Principal",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098.003",
+      "score": 2,
+      "comment": "KQL: Entra ID Privileged Directory Role Assigned\nSigma: Azure RBAC Role Assignment Created",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098.004",
+      "score": 1,
+      "comment": "Sigma: SSH authorized_keys File Modified",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098.006",
+      "score": 1,
+      "comment": "Sigma: Kubernetes Binding to the cluster-admin Role",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1102",
+      "score": 2,
+      "comment": "CQL: Non-Browser Process Resolving a Tunnelling or Paste Service\nSigma: Non-Browser Process Resolving a Tunnelling, Paste or File-Sharing Service",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1105",
+      "score": 5,
+      "comment": "Sigma: BITS Job Created With bitsadmin\nSigma: Certutil Used to Download or Decode a File\nSigma: Download Piped Directly Into a Linux Shell\nSigma: PowerShell Download and Execute in One Command Line\nYARA: Script_PowerShell_Download_Cradle",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1110",
+      "score": 1,
+      "comment": "Sigma: Failed Network or RDP Logon",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1110.001",
+      "score": 1,
+      "comment": "Sigma: Brute Force - Many Failed Logons for One Account From One Source",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1110.003",
+      "score": 3,
+      "comment": "CQL: Password Spray Against a Third-Party Authentication Source\nKQL: Entra ID Password Spray From a Single IP\nSigma: Password Spraying - One Source Failing Against Many Accounts",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1114.003",
+      "score": 1,
+      "comment": "KQL: Exchange Online Inbox Rule That Forwards, Deletes or Hides Mail",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1133",
+      "score": 1,
+      "comment": "Sigma: RDP Logon From a Public IP Address",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1136.001",
+      "score": 2,
+      "comment": "CQL: Local User Created or Added to Administrators With net.exe\nSigma: Account Created or Added to a Group With net.exe",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1140",
+      "score": 1,
+      "comment": "Sigma: Certutil Used to Download or Decode a File",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1197",
+      "score": 1,
+      "comment": "Sigma: BITS Job Created With bitsadmin",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1204.002",
+      "score": 6,
+      "comment": "CQL: Office Application Spawning a Shell or LOLBin\nSigma: Office Application Spawning a Shell or Script Host\nSigma: Script Host Running a Script From a User-Writable Folder\nYARA: Dropper_HTA_Runs_Script_Or_Download\nYARA: LNK_Shortcut_Runs_Script_Or_LOLBin\nYARA: Maldoc_VBA_AutoExec_With_Shell",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1213.002",
+      "score": 1,
+      "comment": "KQL: SharePoint or OneDrive Mass File Download Compared With User Baseline",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1218",
+      "score": 1,
+      "comment": "Sigma: LOLBin Making an Outbound Connection to a Public IP",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1218.005",
+      "score": 2,
+      "comment": "Sigma: MSHTA Running a Remote or Inline Script\nYARA: Dropper_HTA_Runs_Script_Or_Download",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1218.010",
+      "score": 1,
+      "comment": "Sigma: Regsvr32 Loading a Remote Scriptlet (Squiblydoo)",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1218.011",
+      "score": 1,
+      "comment": "Sigma: Rundll32 Running Script Code or Without Arguments",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1219",
+      "score": 2,
+      "comment": "CQL: Remote Access Software Executed\nSigma: Remote Access Software Executed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1482",
+      "score": 2,
+      "comment": "Sigma: Active Directory Reconnaissance With AdFind or SharpHound\nSigma: Domain Trust or Domain Controller Discovery With nltest",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1486",
+      "score": 1,
+      "comment": "YARA: Ransomware_Note_Generic",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1489",
+      "score": 2,
+      "comment": "Sigma: Backup, Database or Security Service Stopped From the Command Line\nSigma: Many Backup, Database or Security Services Stopped in a Short Time",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1490",
+      "score": 2,
+      "comment": "CQL: Shadow Copies or Recovery Options Deleted\nSigma: Shadow Copies, Backups or Recovery Options Deleted",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1496.001",
+      "score": 1,
+      "comment": "YARA: Miner_XMRig_Binary_Or_Config",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1505.003",
+      "score": 2,
+      "comment": "YARA: Webshell_ASPX_Command_Execution\nYARA: Webshell_PHP_Eval_Of_Request_Input",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1528",
+      "score": 1,
+      "comment": "KQL: Entra ID Consent Granted to an App With Mail or File Permissions",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1530",
+      "score": 2,
+      "comment": "KQL: SharePoint or OneDrive Mass File Download Compared With User Baseline\nSigma: Azure Managed Disk or Snapshot Export URL Generated",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1537",
+      "score": 1,
+      "comment": "Sigma: Azure Managed Disk or Snapshot Export URL Generated",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1543.003",
+      "score": 1,
+      "comment": "Sigma: Service Installed From a Suspicious Path or With a Shell Command",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1546.003",
+      "score": 1,
+      "comment": "Sigma: WMI Event Consumer Created",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1547.001",
+      "score": 2,
+      "comment": "Sigma: Run Key Pointing to a User-Writable Path or Script Interpreter\nSigma: Script or Executable Dropped in a Startup Folder",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1547.009",
+      "score": 1,
+      "comment": "YARA: LNK_Shortcut_Runs_Script_Or_LOLBin",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1548.002",
+      "score": 1,
+      "comment": "Sigma: UAC Bypass Through a Hijacked shell\\open\\command Key",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1550.002",
+      "score": 1,
+      "comment": "Sigma: New Credentials Logon (Pass-the-Hash or runas /netonly)",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1553.005",
+      "score": 1,
+      "comment": "Sigma: Disk Image File Downloaded by a Browser or Mail Client",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1555.006",
+      "score": 1,
+      "comment": "KQL: Key Vault - Unusual Number of Secrets Read by One Identity",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1558.001",
+      "score": 2,
+      "comment": "Sigma: Mimikatz Module Commands in a Command Line\nYARA: HackTool_Mimikatz_Strings",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1558.003",
+      "score": 3,
+      "comment": "KQL: Kerberoasting - One Account Requests RC4 Tickets for Many Services\nSigma: Kerberoasting - Many RC4 Service Tickets From One Account\nSigma: Kerberos Service Ticket Requested With RC4 Encryption",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1558.004",
+      "score": 1,
+      "comment": "Sigma: AS-REP Roasting - TGT Issued Without Pre-Authentication",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1560.001",
+      "score": 1,
+      "comment": "Sigma: Password-Protected Archive Created With 7-Zip or RAR",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1564.001",
+      "score": 1,
+      "comment": "Sigma: Files Hidden With attrib +h +s",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1564.008",
+      "score": 1,
+      "comment": "KQL: Exchange Online Inbox Rule That Forwards, Deletes or Hides Mail",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1566.001",
+      "score": 4,
+      "comment": "CQL: Office Application Spawning a Shell or LOLBin\nSigma: Disk Image File Downloaded by a Browser or Mail Client\nSigma: Office Application Spawning a Shell or Script Host\nYARA: Maldoc_VBA_AutoExec_With_Shell",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1567",
+      "score": 2,
+      "comment": "CQL: Non-Browser Process Resolving a Tunnelling or Paste Service\nSigma: Non-Browser Process Resolving a Tunnelling, Paste or File-Sharing Service",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1567.002",
+      "score": 1,
+      "comment": "Sigma: Rclone Used to Copy Data to a Remote",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1569.002",
+      "score": 2,
+      "comment": "Sigma: Process Started by the PsExec Service\nSigma: Service Installed From a Suspicious Path or With a Shell Command",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1572",
+      "score": 2,
+      "comment": "CQL: Non-Browser Process Resolving a Tunnelling or Paste Service\nSigma: Non-Browser Process Resolving a Tunnelling, Paste or File-Sharing Service",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1609",
+      "score": 2,
+      "comment": "KQL: AKS - Interactive Exec Into a Pod by a User\nSigma: Kubernetes Exec or Attach Into a Pod",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1610",
+      "score": 1,
+      "comment": "Sigma: Kubernetes Pod Created With Host PID, IPC or Network Namespace",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1611",
+      "score": 1,
+      "comment": "Sigma: Kubernetes Pod Created With Host PID, IPC or Network Namespace",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1621",
+      "score": 1,
+      "comment": "KQL: Entra ID MFA Fatigue - Repeated MFA Failures Followed by Success",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1651",
+      "score": 1,
+      "comment": "Sigma: Azure VM Run Command Executed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1685",
+      "score": 5,
+      "comment": "CQL: Third-Party Log Source Stopped Sending Data\nKQL: Log Source Stopped Sending Data\nSigma: AMSI Bypass Attempt in PowerShell Script Block\nSigma: Microsoft Defender Disabled or Excluded With PowerShell\nSigma: Microsoft Defender for Cloud Plan or Alert Contact Changed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1685.002",
+      "score": 1,
+      "comment": "Sigma: Azure Diagnostic Setting Deleted",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1685.005",
+      "score": 2,
+      "comment": "Sigma: Event Log Cleared With wevtutil or PowerShell\nSigma: Security Event Log Cleared",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1690",
+      "score": 1,
+      "comment": "Sigma: Linux Shell History Deleted or Disabled",
+      "enabled": true,
+      "showSubtechniques": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#d6ecff",
+      "#1f6fb2"
+    ],
+    "minValue": 0,
+    "maxValue": 6
+  },
+  "legendItems": [],
+  "showTacticRowBackground": true,
+  "selectTechniquesAcrossTactics": true
+}

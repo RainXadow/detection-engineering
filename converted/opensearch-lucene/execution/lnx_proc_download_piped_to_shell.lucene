@@ -1,0 +1,1 @@
+(Image:(*\/sh OR *\/bash OR *\/dash OR *\/zsh)) AND (CommandLine:(*curl\ * OR *wget\ *)) AND (CommandLine:(*\|\ sh* OR *\|sh* OR *\|\ bash* OR *\|bash* OR *\|\ \/bin\/sh* OR *\|\ \/bin\/bash*))

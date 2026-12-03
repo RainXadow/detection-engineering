@@ -1,0 +1,1 @@
+(process.parent.executable.caseless:(*\\WmiPrvSE.exe OR *\\services.exe OR *\\mmc.exe OR *\\explorer.exe)) AND (process.command_line:*cmd.exe* AND process.command_line:*\/Q* AND process.command_line:*\/c* AND process.command_line:*\\\\127.0.0.1\\*) AND (process.command_line:(*2\>\&1* OR *2\^\>\^\&1*))

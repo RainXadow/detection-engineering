@@ -1,0 +1,5 @@
+// Generated from rules/sigma/discovery/win_proc_ad_reconnaissance_tools.yml by tools/convert.py - do not edit.
+// Active Directory Reconnaissance With AdFind or SharpHound
+
+DeviceProcessEvents
+| where (ProcessCommandLine contains "objectcategory=person" or ProcessCommandLine contains "objectcategory=computer" or ProcessCommandLine contains "objectcategory=group" or ProcessCommandLine contains "objectcategory=organizationalUnit" or ProcessCommandLine contains "trustdmp" or ProcessCommandLine contains "dclist" or ProcessCommandLine contains "domainlist") or (ProcessCommandLine contains "-CollectionMethod" or ProcessCommandLine contains "--CollectionMethods" or ProcessCommandLine contains "Invoke-BloodHound") or FolderPath endswith "\\SharpHound.exe"

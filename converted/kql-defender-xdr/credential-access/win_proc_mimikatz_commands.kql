@@ -1,0 +1,5 @@
+// Generated from rules/sigma/credential-access/win_proc_mimikatz_commands.yml by tools/convert.py - do not edit.
+// Mimikatz Module Commands in a Command Line
+
+DeviceProcessEvents
+| where ProcessCommandLine contains "sekurlsa::" or ProcessCommandLine contains "lsadump::" or ProcessCommandLine contains "kerberos::golden" or ProcessCommandLine contains "kerberos::ptt" or ProcessCommandLine contains "privilege::debug" or ProcessCommandLine contains "dpapi::" or ProcessCommandLine contains "crypto::capi"

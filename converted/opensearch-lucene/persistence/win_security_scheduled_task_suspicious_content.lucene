@@ -1,0 +1,1 @@
+winlog.channel:Security AND (event.code:4698 AND (winlog.event_data.TaskContent:(*powershell* OR *\ \-enc* OR *cmd.exe\ \/c* OR *mshta* OR *rundll32* OR *regsvr32* OR *\\AppData\\* OR *\\Users\\Public\\* OR *http\:\/\/* OR *https\:\/\/*)))

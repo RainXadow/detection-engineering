@@ -1,0 +1,5 @@
+// Generated from rules/sigma/persistence/win_reg_run_key_suspicious_value.yml by tools/convert.py - do not edit.
+// Run Key Pointing to a User-Writable Path or Script Interpreter
+
+DeviceRegistryEvents
+| where (RegistryKey contains "\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\" or RegistryKey contains "\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce\\" or RegistryKey contains "\\Software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Run\\") and ((RegistryValueData contains "\\AppData\\Local\\Temp\\" or RegistryValueData contains "\\Users\\Public\\" or RegistryValueData contains "\\ProgramData\\" or RegistryValueData contains "\\Downloads\\" or RegistryValueData contains "%TEMP%" or RegistryValueData contains "%PUBLIC%") or (RegistryValueData contains "powershell" or RegistryValueData contains "pwsh" or RegistryValueData contains "cmd.exe /c" or RegistryValueData contains "cmd /c" or RegistryValueData contains "mshta" or RegistryValueData contains "wscript" or RegistryValueData contains "cscript" or RegistryValueData contains "rundll32" or RegistryValueData contains "regsvr32"))

@@ -1,0 +1,1 @@
+(dns.question.name:(*.ngrok.io OR *.ngrok\-free.app OR *.ngrok.app OR *.trycloudflare.com OR *pastebin.com OR *paste.ee OR *transfer.sh OR *temp.sh OR *gofile.io OR *file.io OR *webhook.site)) AND (NOT (process.executable.caseless:(*\\chrome.exe OR *\\msedge.exe OR *\\firefox.exe OR *\\brave.exe OR *\\opera.exe)))

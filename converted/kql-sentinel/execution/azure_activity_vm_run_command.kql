@@ -1,0 +1,5 @@
+// Generated from rules/sigma/execution/azure_activity_vm_run_command.yml by tools/convert.py - do not edit.
+// Azure VM Run Command Executed
+
+AzureActivity
+| where OperationNameValue in~ ("MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION", "MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMANDS/WRITE", "MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/VIRTUALMACHINES/RUNCOMMAND/ACTION")

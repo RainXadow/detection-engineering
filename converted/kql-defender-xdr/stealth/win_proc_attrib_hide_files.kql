@@ -1,0 +1,5 @@
+// Generated from rules/sigma/stealth/win_proc_attrib_hide_files.yml by tools/convert.py - do not edit.
+// Files Hidden With attrib +h +s
+
+DeviceProcessEvents
+| where ((FolderPath endswith "\\attrib.exe" or ProcessVersionInfoOriginalFileName =~ "ATTRIB.EXE") and (ProcessCommandLine contains "+h" and ProcessCommandLine contains "+s")) and (not(ProcessCommandLine contains "\\desktop.ini"))

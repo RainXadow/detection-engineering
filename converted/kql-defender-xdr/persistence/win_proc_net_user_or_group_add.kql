@@ -1,0 +1,5 @@
+// Generated from rules/sigma/persistence/win_proc_net_user_or_group_add.yml by tools/convert.py - do not edit.
+// Account Created or Added to a Group With net.exe
+
+DeviceProcessEvents
+| where ((FolderPath endswith "\\net.exe" or FolderPath endswith "\\net1.exe") or (ProcessVersionInfoOriginalFileName in~ ("net.exe", "net1.exe"))) and (ProcessCommandLine contains " user " or ProcessCommandLine contains " localgroup " or ProcessCommandLine contains " group ") and (ProcessCommandLine contains " -add" or ProcessCommandLine contains " /add" or ProcessCommandLine contains " –add" or ProcessCommandLine contains " —add" or ProcessCommandLine contains " ―add")

@@ -1,0 +1,5 @@
+// Generated from rules/sigma/credential-access/win_proc_ntds_dit_extraction.yml by tools/convert.py - do not edit.
+// Active Directory Database (ntds.dit) Extraction
+
+DeviceProcessEvents
+| where ((FolderPath endswith "\\ntdsutil.exe" or ProcessVersionInfoOriginalFileName =~ "ntdsutil.exe") and (ProcessCommandLine contains "ifm" or ProcessCommandLine contains "create full")) or ProcessCommandLine contains "ntds.dit"

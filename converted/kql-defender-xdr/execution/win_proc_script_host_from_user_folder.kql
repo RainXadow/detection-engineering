@@ -1,0 +1,5 @@
+// Generated from rules/sigma/execution/win_proc_script_host_from_user_folder.yml by tools/convert.py - do not edit.
+// Script Host Running a Script From a User-Writable Folder
+
+DeviceProcessEvents
+| where ((FolderPath endswith "\\wscript.exe" or FolderPath endswith "\\cscript.exe") or (ProcessVersionInfoOriginalFileName in~ ("wscript.exe", "cscript.exe"))) and (ProcessCommandLine contains "\\Downloads\\" or ProcessCommandLine contains "\\AppData\\Local\\Temp\\" or ProcessCommandLine contains "\\AppData\\Roaming\\" or ProcessCommandLine contains "\\Users\\Public\\" or ProcessCommandLine contains "\\Desktop\\") and (ProcessCommandLine contains ".js" or ProcessCommandLine contains ".vbs" or ProcessCommandLine contains ".vbe" or ProcessCommandLine contains ".wsf" or ProcessCommandLine contains ".wsh")

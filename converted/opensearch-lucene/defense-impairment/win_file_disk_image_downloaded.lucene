@@ -1,0 +1,1 @@
+(process.executable.caseless:(*\\chrome.exe OR *\\msedge.exe OR *\\firefox.exe OR *\\brave.exe OR *\\OUTLOOK.EXE)) AND (file.path:(*.iso OR *.img OR *.vhd OR *.vhdx))

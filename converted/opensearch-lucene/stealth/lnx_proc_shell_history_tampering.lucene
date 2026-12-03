@@ -1,0 +1,1 @@
+((Image:(*\/rm OR *\/shred OR *\/truncate OR *\/unlink OR *\/ln)) AND (CommandLine:(*.bash_history* OR *.zsh_history* OR *.sh_history*))) OR (CommandLine:(*unset\ HISTFILE* OR *HISTFILE\=\/dev\/null* OR *HISTSIZE\=0* OR *history\ \-c*))

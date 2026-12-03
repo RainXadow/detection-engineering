@@ -1,0 +1,5 @@
+// Generated from rules/sigma/impact/win_proc_inhibit_system_recovery.yml by tools/convert.py - do not edit.
+// Shadow Copies, Backups or Recovery Options Deleted
+
+DeviceProcessEvents
+| where (FolderPath endswith "\\vssadmin.exe" and (ProcessCommandLine contains "delete" and ProcessCommandLine contains "shadows")) or (FolderPath endswith "\\vssadmin.exe" and (ProcessCommandLine contains "resize" and ProcessCommandLine contains "shadowstorage")) or (FolderPath endswith "\\wmic.exe" and (ProcessCommandLine contains "shadowcopy" and ProcessCommandLine contains "delete")) or (ProcessCommandLine contains "Win32_ShadowCopy" and ProcessCommandLine contains "Delete") or (FolderPath endswith "\\wbadmin.exe" and (ProcessCommandLine contains "delete" and ProcessCommandLine contains "catalog")) or (FolderPath endswith "\\bcdedit.exe" and (ProcessCommandLine contains "recoveryenabled no" or ProcessCommandLine contains "bootstatuspolicy ignoreallfailures"))

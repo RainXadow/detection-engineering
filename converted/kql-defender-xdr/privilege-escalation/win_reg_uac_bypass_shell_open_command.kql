@@ -1,0 +1,5 @@
+// Generated from rules/sigma/privilege-escalation/win_reg_uac_bypass_shell_open_command.yml by tools/convert.py - do not edit.
+// UAC Bypass Through a Hijacked shell\open\command Key
+
+DeviceRegistryEvents
+| where (RegistryKey endswith "\\ms-settings\\shell\\open\\command\\(Default)" or RegistryKey endswith "\\ms-settings\\shell\\open\\command\\DelegateExecute" or RegistryKey endswith "\\mscfile\\shell\\open\\command\\(Default)") and (not(RegistryKey startswith "HKEY_LOCAL_MACHINE\\"))

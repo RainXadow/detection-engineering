@@ -1,0 +1,1 @@
+process.executable.caseless:(*\\AnyDesk.exe OR *\\TeamViewer.exe OR *\\ScreenConnect.ClientService.exe OR *\\ScreenConnect.WindowsClient.exe OR *\\AteraAgent.exe OR *\\rustdesk.exe OR *\\SRService.exe OR *\\LogMeIn.exe OR *\\tvnserver.exe OR *\\Supremo.exe)

@@ -1,0 +1,5 @@
+// Generated from rules/sigma/collection/azure_activity_disk_export_sas.yml by tools/convert.py - do not edit.
+// Azure Managed Disk or Snapshot Export URL Generated
+
+AzureActivity
+| where OperationNameValue in~ ("MICROSOFT.COMPUTE/DISKS/BEGINGETACCESS/ACTION", "MICROSOFT.COMPUTE/SNAPSHOTS/BEGINGETACCESS/ACTION")

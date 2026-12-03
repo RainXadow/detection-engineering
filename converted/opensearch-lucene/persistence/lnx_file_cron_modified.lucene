@@ -1,0 +1,1 @@
+(TargetFilename:(\/etc\/cron* OR \/var\/spool\/cron\/* OR \/etc\/anacrontab*)) AND (NOT (Image:(*\/dpkg OR *\/apt OR *\/apt\-get OR *\/rpm OR *\/yum OR *\/dnf)))

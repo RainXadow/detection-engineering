@@ -1,0 +1,5 @@
+// Generated from rules/sigma/defense-impairment/azure_activity_diagnostic_setting_deleted.yml by tools/convert.py - do not edit.
+// Azure Diagnostic Setting Deleted
+
+AzureActivity
+| where OperationNameValue =~ "MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/DELETE"

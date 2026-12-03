@@ -1,0 +1,1 @@
+(process.command_line:(*objectcategory\=person* OR *objectcategory\=computer* OR *objectcategory\=group* OR *objectcategory\=organizationalUnit* OR *trustdmp* OR *dclist* OR *domainlist*)) OR (process.command_line:(*\-CollectionMethod* OR *\-\-CollectionMethods* OR *Invoke\-BloodHound*)) OR process.executable.caseless:*\\SharpHound.exe

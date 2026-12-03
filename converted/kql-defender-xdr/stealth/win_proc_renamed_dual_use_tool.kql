@@ -1,0 +1,5 @@
+// Generated from rules/sigma/stealth/win_proc_renamed_dual_use_tool.yml by tools/convert.py - do not edit.
+// Renamed Dual-Use Tool Detected by Original File Name
+
+DeviceProcessEvents
+| where (ProcessVersionInfoOriginalFileName in~ ("psexec.c", "procdump", "rclone.exe", "AdFind.exe", "Plink", "mimikatz.exe")) and (not((FolderPath endswith "\\psexec.exe" or FolderPath endswith "\\psexec64.exe" or FolderPath endswith "\\procdump.exe" or FolderPath endswith "\\procdump64.exe" or FolderPath endswith "\\rclone.exe" or FolderPath endswith "\\adfind.exe" or FolderPath endswith "\\plink.exe" or FolderPath endswith "\\mimikatz.exe")))

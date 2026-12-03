@@ -1,0 +1,5 @@
+// Generated from rules/sigma/lateral-movement/win_proc_impacket_remote_execution.yml by tools/convert.py - do not edit.
+// Impacket-Style Remote Command Execution Output Redirect
+
+DeviceProcessEvents
+| where (InitiatingProcessFolderPath endswith "\\WmiPrvSE.exe" or InitiatingProcessFolderPath endswith "\\services.exe" or InitiatingProcessFolderPath endswith "\\mmc.exe" or InitiatingProcessFolderPath endswith "\\explorer.exe") and (ProcessCommandLine contains "cmd.exe" and ProcessCommandLine contains "/Q" and ProcessCommandLine contains "/c" and ProcessCommandLine contains "\\\\127.0.0.1\\") and (ProcessCommandLine contains "2>&1" or ProcessCommandLine contains "2^>^&1")

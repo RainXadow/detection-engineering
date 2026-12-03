@@ -1,0 +1,5 @@
+// Generated from rules/sigma/command-and-control/win_proc_remote_access_tool_execution.yml by tools/convert.py - do not edit.
+// Remote Access Software Executed
+
+DeviceProcessEvents
+| where FolderPath endswith "\\AnyDesk.exe" or FolderPath endswith "\\TeamViewer.exe" or FolderPath endswith "\\ScreenConnect.ClientService.exe" or FolderPath endswith "\\ScreenConnect.WindowsClient.exe" or FolderPath endswith "\\AteraAgent.exe" or FolderPath endswith "\\rustdesk.exe" or FolderPath endswith "\\SRService.exe" or FolderPath endswith "\\LogMeIn.exe" or FolderPath endswith "\\tvnserver.exe" or FolderPath endswith "\\Supremo.exe"

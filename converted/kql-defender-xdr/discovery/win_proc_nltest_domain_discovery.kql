@@ -1,0 +1,5 @@
+// Generated from rules/sigma/discovery/win_proc_nltest_domain_discovery.yml by tools/convert.py - do not edit.
+// Domain Trust or Domain Controller Discovery With nltest
+
+DeviceProcessEvents
+| where (FolderPath endswith "\\nltest.exe" or ProcessVersionInfoOriginalFileName =~ "nltestrk.exe") and (ProcessCommandLine contains "/domain_trusts" or ProcessCommandLine contains "/all_trusts" or ProcessCommandLine contains "/trusted_domains" or ProcessCommandLine contains "/dclist" or ProcessCommandLine contains "/parentdomain")

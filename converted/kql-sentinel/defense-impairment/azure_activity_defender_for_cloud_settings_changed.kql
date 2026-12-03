@@ -1,0 +1,5 @@
+// Generated from rules/sigma/defense-impairment/azure_activity_defender_for_cloud_settings_changed.yml by tools/convert.py - do not edit.
+// Microsoft Defender for Cloud Plan or Alert Contact Changed
+
+AzureActivity
+| where OperationNameValue in~ ("MICROSOFT.SECURITY/PRICINGS/WRITE", "MICROSOFT.SECURITY/SECURITYCONTACTS/DELETE")

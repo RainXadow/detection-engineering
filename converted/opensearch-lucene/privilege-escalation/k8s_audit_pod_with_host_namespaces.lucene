@@ -1,0 +1,1 @@
+((kubernetes.audit.verb:create AND kubernetes.audit.objectRef.resource:pods) AND (kubernetes.audit.requestObject.spec.hostPID:true OR kubernetes.audit.requestObject.spec.hostIPC:true OR kubernetes.audit.requestObject.spec.hostNetwork:true)) AND (NOT kubernetes.audit.objectRef.namespace:kube\-system)

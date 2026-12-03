@@ -1,0 +1,5 @@
+// Generated from rules/sigma/credential-access/win_proc_lsass_dump_comsvcs.yml by tools/convert.py - do not edit.
+// LSASS Memory Dump Through comsvcs.dll MiniDump
+
+DeviceProcessEvents
+| where ProcessCommandLine contains "comsvcs" and (ProcessCommandLine contains "MiniDump" or ProcessCommandLine contains "#24" or ProcessCommandLine contains "#+24")

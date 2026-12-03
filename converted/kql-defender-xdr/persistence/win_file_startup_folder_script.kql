@@ -1,0 +1,5 @@
+// Generated from rules/sigma/persistence/win_file_startup_folder_script.yml by tools/convert.py - do not edit.
+// Script or Executable Dropped in a Startup Folder
+
+DeviceFileEvents
+| where FolderPath contains "\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\" and (FolderPath endswith ".bat" or FolderPath endswith ".cmd" or FolderPath endswith ".vbs" or FolderPath endswith ".vbe" or FolderPath endswith ".js" or FolderPath endswith ".jse" or FolderPath endswith ".wsf" or FolderPath endswith ".ps1" or FolderPath endswith ".hta" or FolderPath endswith ".exe" or FolderPath endswith ".scr")

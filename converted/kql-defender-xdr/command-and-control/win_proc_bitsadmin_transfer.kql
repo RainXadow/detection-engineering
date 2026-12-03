@@ -1,0 +1,5 @@
+// Generated from rules/sigma/command-and-control/win_proc_bitsadmin_transfer.yml by tools/convert.py - do not edit.
+// BITS Job Created With bitsadmin
+
+DeviceProcessEvents
+| where (FolderPath endswith "\\bitsadmin.exe" or ProcessVersionInfoOriginalFileName =~ "bitsadmin.exe") and (ProcessCommandLine contains " -transfer " or ProcessCommandLine contains " /transfer " or ProcessCommandLine contains " –transfer " or ProcessCommandLine contains " —transfer " or ProcessCommandLine contains " ―transfer " or ProcessCommandLine contains " -addfile " or ProcessCommandLine contains " /addfile " or ProcessCommandLine contains " –addfile " or ProcessCommandLine contains " —addfile " or ProcessCommandLine contains " ―addfile " or ProcessCommandLine contains " -SetNotifyCmdLine " or ProcessCommandLine contains " /SetNotifyCmdLine " or ProcessCommandLine contains " –SetNotifyCmdLine " or ProcessCommandLine contains " —SetNotifyCmdLine " or ProcessCommandLine contains " ―SetNotifyCmdLine ")

@@ -1,0 +1,1 @@
+process.command_line:(*sekurlsa\:\:* OR *lsadump\:\:* OR *kerberos\:\:golden* OR *kerberos\:\:ptt* OR *privilege\:\:debug* OR *dpapi\:\:* OR *crypto\:\:capi*)

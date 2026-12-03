@@ -1,0 +1,1 @@
+(process.executable.caseless:*\\rundll32.exe OR process.pe.original_file_name:RUNDLL32.EXE) AND ((process.command_line:(*javascript\:* OR *RunHTMLApplication* OR *mshtml,*)) OR (process.command_line:(*rundll32.exe OR *rundll32.exe\")))

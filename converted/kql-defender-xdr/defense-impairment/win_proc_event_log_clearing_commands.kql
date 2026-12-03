@@ -1,0 +1,5 @@
+// Generated from rules/sigma/defense-impairment/win_proc_event_log_clearing_commands.yml by tools/convert.py - do not edit.
+// Event Log Cleared With wevtutil or PowerShell
+
+DeviceProcessEvents
+| where (FolderPath endswith "\\wevtutil.exe" and (ProcessCommandLine contains " cl " or ProcessCommandLine contains " clear-log ")) or (ProcessCommandLine contains "Clear-EventLog" or ProcessCommandLine contains "Remove-EventLog" or ProcessCommandLine contains "Limit-EventLog")

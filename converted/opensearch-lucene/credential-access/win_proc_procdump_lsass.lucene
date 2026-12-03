@@ -1,0 +1,1 @@
+(((process.executable.caseless:(*\\procdump.exe OR *\\procdump64.exe)) OR process.pe.original_file_name:procdump) AND process.command_line:*lsass*) OR (process.command_line:*\ \-ma\ * AND process.command_line:*lsass*)

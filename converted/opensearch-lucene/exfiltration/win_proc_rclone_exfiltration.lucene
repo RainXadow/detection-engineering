@@ -1,0 +1,1 @@
+(process.command_line:(*\ copy\ * OR *\ sync\ * OR *\ move\ * OR *\ copyto\ *)) AND ((process.executable.caseless:*\\rclone.exe OR process.pe.original_file_name:rclone.exe) OR (process.command_line:(*\-\-transfers* OR *\-\-multi\-thread\-streams* OR *\-\-no\-check\-certificate* OR *\-\-ignore\-existing* OR *\-\-auto\-confirm* OR *\-\-max\-age*)))

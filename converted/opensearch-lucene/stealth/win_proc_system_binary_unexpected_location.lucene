@@ -1,0 +1,1 @@
+(process.executable.caseless:(*\\svchost.exe OR *\\lsass.exe OR *\\services.exe OR *\\csrss.exe OR *\\winlogon.exe OR *\\wininit.exe OR *\\smss.exe OR *\\taskhostw.exe OR *\\lsm.exe)) AND (NOT (process.executable.caseless:(C\:\\Windows\\System32\\* OR C\:\\Windows\\SysWOW64\\* OR C\:\\Windows\\WinSxS\\* OR \\SystemRoot\\System32\\*)))

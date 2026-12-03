@@ -1,0 +1,5 @@
+// Generated from rules/sigma/lateral-movement/win_proc_psexec_service_child.yml by tools/convert.py - do not edit.
+// Process Started by the PsExec Service
+
+DeviceProcessEvents
+| where InitiatingProcessFolderPath endswith "\\PSEXESVC.exe"

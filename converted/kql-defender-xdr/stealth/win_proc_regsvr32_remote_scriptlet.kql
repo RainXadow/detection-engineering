@@ -1,0 +1,5 @@
+// Generated from rules/sigma/stealth/win_proc_regsvr32_remote_scriptlet.yml by tools/convert.py - do not edit.
+// Regsvr32 Loading a Remote Scriptlet (Squiblydoo)
+
+DeviceProcessEvents
+| where (FolderPath endswith "\\regsvr32.exe" or ProcessVersionInfoOriginalFileName =~ "REGSVR32.EXE") and ((ProcessCommandLine contains "-i:http" or ProcessCommandLine contains "/i:http" or ProcessCommandLine contains "–i:http" or ProcessCommandLine contains "—i:http" or ProcessCommandLine contains "―i:http" or ProcessCommandLine contains "-i:ftp" or ProcessCommandLine contains "/i:ftp" or ProcessCommandLine contains "–i:ftp" or ProcessCommandLine contains "—i:ftp" or ProcessCommandLine contains "―i:ftp") or ProcessCommandLine contains "scrobj.dll")

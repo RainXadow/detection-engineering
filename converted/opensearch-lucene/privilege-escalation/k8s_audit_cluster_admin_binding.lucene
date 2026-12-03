@@ -1,0 +1,1 @@
+(kubernetes.audit.verb:(create OR update OR patch)) AND (kubernetes.audit.objectRef.resource:(clusterrolebindings OR rolebindings)) AND kubernetes.audit.requestObject.roleRef.name:cluster\-admin

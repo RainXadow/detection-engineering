@@ -1,0 +1,1 @@
+powershell.file.script_block_text:*amsiInitFailed* OR (powershell.file.script_block_text:*AmsiScanBuffer* AND powershell.file.script_block_text:*VirtualProtect*)

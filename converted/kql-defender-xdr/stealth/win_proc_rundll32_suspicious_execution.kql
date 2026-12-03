@@ -1,0 +1,5 @@
+// Generated from rules/sigma/stealth/win_proc_rundll32_suspicious_execution.yml by tools/convert.py - do not edit.
+// Rundll32 Running Script Code or Without Arguments
+
+DeviceProcessEvents
+| where (FolderPath endswith "\\rundll32.exe" or ProcessVersionInfoOriginalFileName =~ "RUNDLL32.EXE") and ((ProcessCommandLine contains "javascript:" or ProcessCommandLine contains "RunHTMLApplication" or ProcessCommandLine contains "mshtml,") or (ProcessCommandLine endswith "rundll32.exe" or ProcessCommandLine endswith "rundll32.exe\""))

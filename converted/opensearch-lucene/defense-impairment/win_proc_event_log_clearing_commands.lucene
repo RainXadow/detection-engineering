@@ -1,0 +1,1 @@
+(process.executable.caseless:*\\wevtutil.exe AND (process.command_line:(*\ cl\ * OR *\ clear\-log\ *))) OR (process.command_line:(*Clear\-EventLog* OR *Remove\-EventLog* OR *Limit\-EventLog*))

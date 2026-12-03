@@ -1,0 +1,1 @@
+(process.executable.caseless:*\\nltest.exe OR process.pe.original_file_name:nltestrk.exe) AND (process.command_line:(*\/domain_trusts* OR *\/all_trusts* OR *\/trusted_domains* OR *\/dclist* OR *\/parentdomain*))

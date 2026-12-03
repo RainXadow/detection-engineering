@@ -1,0 +1,5 @@
+// Generated from rules/sigma/privilege-escalation/azure_activity_role_assignment_created.yml by tools/convert.py - do not edit.
+// Azure RBAC Role Assignment Created
+
+AzureActivity
+| where OperationNameValue =~ "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE"
