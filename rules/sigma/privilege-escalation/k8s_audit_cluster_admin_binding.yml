@@ -1,0 +1,34 @@
+title: Kubernetes Binding to the cluster-admin Role
+id: c441738f-7274-407e-b9f8-6a77f1a524f4
+status: experimental
+description: |
+  Detects a ClusterRoleBinding or RoleBinding created or changed so that it grants cluster-admin. cluster-admin can do
+  anything in the cluster, so binding it to a user or service account is a common privilege escalation and persistence
+  step.
+references:
+  - https://attack.mitre.org/techniques/T1098/006/
+  - https://kubernetes.io/docs/reference/access-authn-authz/rbac/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.privilege-escalation
+  - attack.persistence
+  - attack.t1098.006
+logsource:
+  product: kubernetes
+  service: audit
+  definition: 'Requires an audit policy that logs RBAC objects at Request or RequestResponse level, so that requestObject is present.'
+detection:
+  selection:
+    verb:
+      - 'create'
+      - 'update'
+      - 'patch'
+    objectRef.resource:
+      - 'clusterrolebindings'
+      - 'rolebindings'
+    requestObject.roleRef.name: 'cluster-admin'
+  condition: selection
+falsepositives:
+  - Cluster bootstrap and platform tooling installing operators. Should be rare once a cluster is running.
+level: high

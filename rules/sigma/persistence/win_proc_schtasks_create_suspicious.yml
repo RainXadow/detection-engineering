@@ -1,0 +1,42 @@
+title: Scheduled Task Created With a Suspicious Action
+id: 25238b06-aceb-457e-a0ed-5e68ce70b528
+status: experimental
+description: |
+  Detects schtasks.exe /create where the task runs a script interpreter, a LOLBin, a URL or a file in a user-writable folder.
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1053.005/T1053.005.md
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.persistence
+  - attack.execution
+  - attack.t1053.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    - Image|endswith: '\schtasks.exe'
+    - OriginalFileName: 'schtasks.exe'
+  selection_create:
+    CommandLine|windash|contains: ' -create '
+  selection_action:
+    CommandLine|contains:
+      - 'powershell'
+      - 'pwsh'
+      - 'cmd /c'
+      - 'cmd.exe /c'
+      - 'mshta'
+      - 'wscript'
+      - 'cscript'
+      - 'rundll32'
+      - 'regsvr32'
+      - 'http'
+      - '\AppData\'
+      - '\Users\Public\'
+      - '\Temp\'
+  condition: all of selection_*
+falsepositives:
+  - Software installers and IT deployment scripts that register PowerShell tasks. Baseline by task name and creating parent.
+level: medium

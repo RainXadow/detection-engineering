@@ -1,0 +1,31 @@
+title: Active Directory Database (ntds.dit) Extraction
+id: 366864b9-985a-4111-9969-d07b8eca1954
+status: experimental
+description: |
+  Detects ntdsutil creating an IFM copy of the AD database, or any command line referencing ntds.dit
+  (for example copying it out of a shadow copy). The file contains password hashes for every domain account.
+references:
+  - https://attack.mitre.org/techniques/T1003/003/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1003.003/T1003.003.md
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.credential-access
+  - attack.t1003.003
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_ntdsutil_img:
+    - Image|endswith: '\ntdsutil.exe'
+    - OriginalFileName: 'ntdsutil.exe'
+  selection_ntdsutil_cmd:
+    CommandLine|contains:
+      - 'ifm'
+      - 'create full'
+  selection_file:
+    CommandLine|contains: 'ntds.dit'
+  condition: (selection_ntdsutil_img and selection_ntdsutil_cmd) or selection_file
+falsepositives:
+  - Planned domain controller promotion from media (IFM). Should be scheduled and known to the team.
+level: high

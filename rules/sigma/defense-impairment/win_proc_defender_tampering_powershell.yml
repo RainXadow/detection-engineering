@@ -1,0 +1,36 @@
+title: Microsoft Defender Disabled or Excluded With PowerShell
+id: b0bb234e-f4f8-4b75-91a5-6dbbf960c0c5
+status: experimental
+description: |
+  Detects Set-MpPreference or Add-MpPreference turning off Defender protections or adding exclusions.
+  Ransomware operators and loaders use this to stop Defender from scanning their payloads.
+references:
+  - https://attack.mitre.org/techniques/T1562/001/
+  - https://learn.microsoft.com/en-us/powershell/module/defender/set-mppreference
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_cmdlet:
+    CommandLine|contains:
+      - 'Set-MpPreference'
+      - 'Add-MpPreference'
+  selection_param:
+    CommandLine|contains:
+      - '-DisableRealtimeMonitoring'
+      - '-DisableBehaviorMonitoring'
+      - '-DisableIOAVProtection'
+      - '-DisableScriptScanning'
+      - '-DisableBlockAtFirstSeen'
+      - '-ExclusionPath'
+      - '-ExclusionProcess'
+      - '-ExclusionExtension'
+  condition: all of selection_*
+falsepositives:
+  - Ad-hoc exclusions added by administrators. Exclusions should come from Intune or GPO, so local changes deserve a look.
+level: high

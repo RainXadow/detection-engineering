@@ -1,0 +1,30 @@
+title: Kubernetes Exec or Attach Into a Pod
+id: 3b3bede7-9d51-4aeb-af26-cc87466d2631
+status: experimental
+description: |
+  Detects kubectl exec or attach (a create request on the pods/exec or pods/attach subresource). It gives an interactive
+  shell inside a running container, the most direct way for an attacker with cluster credentials to reach application
+  secrets and the pod's service account token. In AKS the events come from the kube-audit diagnostic category.
+references:
+  - https://attack.mitre.org/techniques/T1609/
+  - https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.execution
+  - attack.t1609
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    verb: 'create'
+    objectRef.resource: 'pods'
+    objectRef.subresource:
+      - 'exec'
+      - 'attach'
+  condition: selection
+falsepositives:
+  - Developers and operators debugging in non-production namespaces. In production, exec should be rare and tied to an
+    incident or change.
+level: medium

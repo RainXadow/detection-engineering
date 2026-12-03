@@ -1,0 +1,36 @@
+title: Script or Executable Dropped in a Startup Folder
+id: e27fc3f1-fab1-45df-83b8-a433cbfdae6a
+status: experimental
+description: |
+  Detects a script or executable written to a user or all-users Startup folder, which runs it at every logon.
+  Shortcut (.lnk) files are left out on purpose because legitimate software creates them often.
+references:
+  - https://attack.mitre.org/techniques/T1547/001/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.persistence
+  - attack.t1547.001
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection_path:
+    TargetFilename|contains: '\Microsoft\Windows\Start Menu\Programs\Startup\'
+  selection_ext:
+    TargetFilename|endswith:
+      - '.bat'
+      - '.cmd'
+      - '.vbs'
+      - '.vbe'
+      - '.js'
+      - '.jse'
+      - '.wsf'
+      - '.ps1'
+      - '.hta'
+      - '.exe'
+      - '.scr'
+  condition: all of selection_*
+falsepositives:
+  - Rare. Some legacy applications drop a .bat or .exe in Startup during installation.
+level: medium

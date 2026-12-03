@@ -1,0 +1,31 @@
+title: MSHTA Running a Remote or Inline Script
+id: 6eddf1bd-44b3-44c4-a786-bbd68cacd489
+status: experimental
+description: |
+  Detects mshta.exe executing an HTA from a URL or running inline JavaScript or VBScript.
+  MSHTA is a signed Microsoft binary that runs script code outside the browser's protections.
+references:
+  - https://attack.mitre.org/techniques/T1218/005/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1218.005/T1218.005.md
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.stealth
+  - attack.t1218.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    - Image|endswith: '\mshta.exe'
+    - OriginalFileName: 'MSHTA.EXE'
+  selection_cmd:
+    CommandLine|contains:
+      - 'http://'
+      - 'https://'
+      - 'javascript:'
+      - 'vbscript:'
+  condition: all of selection_*
+falsepositives:
+  - Old intranet applications delivered as HTA from an internal web server. Allow-list the exact URL.
+level: high

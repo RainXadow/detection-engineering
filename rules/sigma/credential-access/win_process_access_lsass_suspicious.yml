@@ -1,0 +1,37 @@
+title: Suspicious Process Access to LSASS
+id: 3f190875-e257-41d5-84e7-df710d61519e
+status: experimental
+description: |
+  Detects Sysmon event 10 where a process outside the usual system and program folders opens LSASS with access rights
+  typical of credential dumping tools (Mimikatz sekurlsa, Cobalt Strike, nanodump and similar).
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+  - https://learn.microsoft.com/en-us/windows/win32/procthread/process-security-and-access-rights
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.credential-access
+  - attack.t1003.001
+logsource:
+  category: process_access
+  product: windows
+detection:
+  selection:
+    TargetImage|endswith: '\lsass.exe'
+    GrantedAccess:
+      - '0x1010'
+      - '0x1410'
+      - '0x1438'
+      - '0x143a'
+      - '0x1fffff'
+      - '0x1f3fff'
+  filter_main_trusted_folders:
+    SourceImage|startswith:
+      - 'C:\Windows\System32\'
+      - 'C:\Windows\SysWOW64\'
+      - 'C:\Program Files\'
+      - 'C:\Program Files (x86)\'
+  condition: selection and not 1 of filter_main_*
+falsepositives:
+  - Security and backup agents installed outside Program Files. Allow-list them by SourceImage and signature.
+level: high

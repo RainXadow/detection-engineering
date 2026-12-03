@@ -1,0 +1,59 @@
+win_ps_script_amsi_bypass:
+  match:
+    - ScriptBlockText: "[Ref].Assembly.GetType('System.Management.Automation.AmsiUtils').GetField('amsiInitFailed','NonPublic,Static').SetValue($null,$true)"
+    - ScriptBlockText: '$a=[Win32]::GetProcAddress($h,"AmsiScanBuffer"); [Win32]::VirtualProtect($a,[uint32]5,0x40,[ref]$p)'
+  no_match:
+    - ScriptBlockText: 'Get-Service | Where-Object Status -eq Running'
+    - ScriptBlockText: '# This script checks whether AmsiScanBuffer is available'
+
+win_proc_defender_tampering_powershell:
+  match:
+    - CommandLine: 'powershell -c Set-MpPreference -DisableRealtimeMonitoring $true'
+    - CommandLine: 'powershell.exe Add-MpPreference -ExclusionPath C:\ProgramData\cache'
+  no_match:
+    - CommandLine: 'powershell -c Get-MpPreference'
+    - CommandLine: 'powershell -c Update-MpSignature'
+
+win_security_audit_log_cleared:
+  match:
+    - EventID: 1102
+      Provider_Name: 'Microsoft-Windows-Eventlog'
+  no_match:
+    - EventID: 4624
+      Provider_Name: 'Microsoft-Windows-Security-Auditing'
+
+win_proc_event_log_clearing_commands:
+  match:
+    - Image: 'C:\Windows\System32\wevtutil.exe'
+      CommandLine: 'wevtutil.exe cl Security'
+    - Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: 'powershell -c Clear-EventLog -LogName Application,System'
+  no_match:
+    - Image: 'C:\Windows\System32\wevtutil.exe'
+      CommandLine: 'wevtutil.exe qe Security /c:5 /f:text'
+
+win_file_disk_image_downloaded:
+  match:
+    - Image: 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+      TargetFilename: 'C:\Users\anna\Downloads\Invoice_88231.iso'
+  no_match:
+    - Image: 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+      TargetFilename: 'C:\Users\anna\Downloads\Invoice_88231.pdf'
+    - Image: 'C:\Windows\System32\svchost.exe'
+      TargetFilename: 'C:\VMs\base.vhdx'
+
+azure_activity_diagnostic_setting_deleted:
+  match:
+    - operationName: 'MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/DELETE'
+      caller: 'anna@contoso.onmicrosoft.com'
+  no_match:
+    - operationName: 'MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/WRITE'
+      caller: 'anna@contoso.onmicrosoft.com'
+
+azure_activity_defender_for_cloud_settings_changed:
+  match:
+    - operationName: 'Microsoft.Security/pricings/write'
+      caller: 'anna@contoso.onmicrosoft.com'
+  no_match:
+    - operationName: 'Microsoft.Security/alerts/read'
+      caller: 'anna@contoso.onmicrosoft.com'

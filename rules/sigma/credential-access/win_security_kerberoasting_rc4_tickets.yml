@@ -1,0 +1,58 @@
+title: Kerberos Service Ticket Requested With RC4 Encryption
+id: 56f305ed-e70e-4ead-bfea-71071ee1b55b
+name: kerberos_rc4_service_ticket
+status: experimental
+description: |
+  Detects event 4769 for a user service account with RC4 (0x17) encryption. Kerberoasting tools request RC4 tickets
+  because they are much faster to crack offline. In a domain that enforces AES, any RC4 service ticket is suspicious.
+references:
+  - https://attack.mitre.org/techniques/T1558/003/
+  - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4769
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.credential-access
+  - attack.t1558.003
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4769
+    TicketEncryptionType: '0x17'
+    Status: '0x0'
+  filter_main_computer_accounts:
+    ServiceName|endswith: '$'
+  filter_main_krbtgt:
+    ServiceName: 'krbtgt'
+  condition: selection and not 1 of filter_main_*
+falsepositives:
+  - Legacy applications that only support RC4. Inventory them and fix the encryption types instead of allow-listing forever.
+level: medium
+---
+title: Kerberoasting - Many RC4 Service Tickets From One Account
+id: 1607c585-4a16-42bb-b594-8044584f9738
+status: experimental
+description: |
+  Correlation: one account requests RC4 tickets for five or more different services within ten minutes.
+  That spread across many SPNs is what a Kerberoasting tool looks like, and is much less likely to be a legacy application.
+references:
+  - https://attack.mitre.org/techniques/T1558/003/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.credential-access
+  - attack.t1558.003
+correlation:
+  type: value_count
+  rules:
+    - kerberos_rc4_service_ticket
+  group-by:
+    - TargetUserName
+  timespan: 10m
+  condition:
+    field: ServiceName
+    gte: 5
+falsepositives:
+  - Vulnerability scanners that enumerate SPNs.
+level: high

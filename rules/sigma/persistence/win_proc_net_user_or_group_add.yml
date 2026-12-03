@@ -1,0 +1,37 @@
+title: Account Created or Added to a Group With net.exe
+id: b03e742e-ace0-4f30-9088-d8b78c0f1ebf
+status: experimental
+description: |
+  Detects net.exe or net1.exe adding a user or adding an account to a local or domain group.
+  Attackers create backdoor accounts or add themselves to Administrators after gaining access.
+references:
+  - https://attack.mitre.org/techniques/T1136/001/
+  - https://attack.mitre.org/techniques/T1098/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.persistence
+  - attack.t1136.001
+  - attack.t1098
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    - Image|endswith:
+        - '\net.exe'
+        - '\net1.exe'
+    - OriginalFileName:
+        - 'net.exe'
+        - 'net1.exe'
+  selection_object:
+    CommandLine|contains:
+      - ' user '
+      - ' localgroup '
+      - ' group '
+  selection_add:
+    CommandLine|windash|contains: ' -add'
+  condition: all of selection_*
+falsepositives:
+  - Helpdesk or provisioning scripts. In most environments accounts are created through AD tooling, not net.exe on endpoints.
+level: medium

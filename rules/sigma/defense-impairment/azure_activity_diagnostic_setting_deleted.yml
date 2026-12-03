@@ -1,0 +1,24 @@
+title: Azure Diagnostic Setting Deleted
+id: 274d2e84-aa86-4014-b5eb-b7d31959642b
+status: experimental
+description: |
+  Detects a diagnostic setting being deleted. Diagnostic settings send resource and Entra ID logs to Log Analytics,
+  Sentinel or a storage account. Deleting one stops those logs at the source, which blinds every detection built on them.
+references:
+  - https://attack.mitre.org/techniques/T1685/002/
+  - https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/diagnostic-settings
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.defense-impairment
+  - attack.t1685.002
+logsource:
+  product: azure
+  service: activitylogs
+detection:
+  selection:
+    operationName: 'MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/DELETE'
+  condition: selection
+falsepositives:
+  - Resources being decommissioned, or logging moved to a new workspace during a planned change.
+level: high

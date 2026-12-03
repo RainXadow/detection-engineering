@@ -1,0 +1,33 @@
+title: Domain Trust or Domain Controller Discovery With nltest
+id: 458e4f28-a9df-4c5a-8c17-1a9af1e165d0
+status: experimental
+description: |
+  Detects nltest.exe listing domain trusts or domain controllers, a common first step before lateral movement
+  across domains.
+references:
+  - https://attack.mitre.org/techniques/T1482/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1482/T1482.md
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.discovery
+  - attack.t1482
+  - attack.t1018
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    - Image|endswith: '\nltest.exe'
+    - OriginalFileName: 'nltestrk.exe'
+  selection_cmd:
+    CommandLine|contains:
+      - '/domain_trusts'
+      - '/all_trusts'
+      - '/trusted_domains'
+      - '/dclist'
+      - '/parentdomain'
+  condition: all of selection_*
+falsepositives:
+  - Domain administrators troubleshooting trusts.
+level: medium

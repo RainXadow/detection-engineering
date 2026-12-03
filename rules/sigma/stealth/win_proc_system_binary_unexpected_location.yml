@@ -1,0 +1,38 @@
+title: Windows System Process Name Running From an Unexpected Location
+id: 131fc17a-002c-43b2-b89f-5a53e7ec0a14
+status: experimental
+description: |
+  Detects processes named like core Windows binaries (svchost.exe, lsass.exe, services.exe...) running outside System32
+  or SysWOW64. Malware uses these names to blend in with normal processes.
+references:
+  - https://attack.mitre.org/techniques/T1036/005/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.stealth
+  - attack.t1036.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith:
+      - '\svchost.exe'
+      - '\lsass.exe'
+      - '\services.exe'
+      - '\csrss.exe'
+      - '\winlogon.exe'
+      - '\wininit.exe'
+      - '\smss.exe'
+      - '\taskhostw.exe'
+      - '\lsm.exe'
+  filter_main_system:
+    Image|startswith:
+      - 'C:\Windows\System32\'
+      - 'C:\Windows\SysWOW64\'
+      - 'C:\Windows\WinSxS\'
+      - '\SystemRoot\System32\'
+  condition: selection and not 1 of filter_main_*
+falsepositives:
+  - Windows installed on a drive other than C:. Adjust the filter to the system drive.
+level: high

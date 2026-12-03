@@ -1,0 +1,28 @@
+title: Azure VM Run Command Executed
+id: 0220037f-b197-4ed8-93a1-15f8fb805ae9
+status: experimental
+description: |
+  Detects Run Command on an Azure virtual machine or scale set instance. It runs a script as SYSTEM or root through the
+  VM agent, with only Azure RBAC rights and no network access to the VM. Attackers with Contributor rights use it to move
+  from the cloud control plane into servers.
+references:
+  - https://attack.mitre.org/techniques/T1651/
+  - https://learn.microsoft.com/en-us/azure/virtual-machines/run-command-overview
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.execution
+  - attack.t1651
+logsource:
+  product: azure
+  service: activitylogs
+detection:
+  selection:
+    operationName:
+      - 'MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION'
+      - 'MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMANDS/WRITE'
+      - 'MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/VIRTUALMACHINES/RUNCOMMAND/ACTION'
+  condition: selection
+falsepositives:
+  - Administrators troubleshooting VMs without RDP or SSH, and automation that uses Run Command. Baseline by caller.
+level: medium

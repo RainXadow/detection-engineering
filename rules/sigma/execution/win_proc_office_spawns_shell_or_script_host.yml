@@ -1,0 +1,58 @@
+title: Office Application Spawning a Shell or Script Host
+id: b7795928-1cd6-423d-be9b-3cf7daaa989b
+status: experimental
+description: |
+  Detects a Microsoft Office application starting a command shell, PowerShell, a script host or a common LOLBin.
+  Malicious documents use macros, OLE objects or exploits to launch their second stage this way.
+references:
+  - https://attack.mitre.org/techniques/T1204/002/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1204.002/T1204.002.md
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.execution
+  - attack.t1204.002
+  - attack.t1059.001
+  - attack.t1059.003
+  - attack.initial-access
+  - attack.t1566.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '\WINWORD.EXE'
+      - '\EXCEL.EXE'
+      - '\POWERPNT.EXE'
+      - '\MSACCESS.EXE'
+      - '\MSPUB.EXE'
+      - '\ONENOTE.EXE'
+      - '\OUTLOOK.EXE'
+  selection_child:
+    - Image|endswith:
+        - '\cmd.exe'
+        - '\powershell.exe'
+        - '\pwsh.exe'
+        - '\wscript.exe'
+        - '\cscript.exe'
+        - '\mshta.exe'
+        - '\rundll32.exe'
+        - '\regsvr32.exe'
+        - '\certutil.exe'
+        - '\bitsadmin.exe'
+    - OriginalFileName:
+        - 'Cmd.Exe'
+        - 'PowerShell.EXE'
+        - 'pwsh.dll'
+        - 'wscript.exe'
+        - 'cscript.exe'
+        - 'MSHTA.EXE'
+        - 'RUNDLL32.EXE'
+        - 'REGSVR32.EXE'
+        - 'CertUtil.exe'
+        - 'bitsadmin.exe'
+  condition: all of selection_*
+falsepositives:
+  - Internal add-ins or macros that call scripts on purpose. Allow-list them by parent command line or document path.
+level: high

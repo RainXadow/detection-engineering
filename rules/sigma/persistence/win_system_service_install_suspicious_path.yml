@@ -1,0 +1,40 @@
+title: Service Installed From a Suspicious Path or With a Shell Command
+id: 9f6010fc-2c98-47eb-85a9-7a59c90c4773
+status: experimental
+description: |
+  Detects System event 7045 (new service installed) where the service binary lives in a user-writable folder,
+  or where the service command runs a shell, PowerShell or a LOLBin. Remote execution tools and ransomware operators
+  install services like this.
+references:
+  - https://attack.mitre.org/techniques/T1543/003/
+  - https://attack.mitre.org/techniques/T1569/002/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.persistence
+  - attack.t1543.003
+  - attack.execution
+  - attack.t1569.002
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    Provider_Name: 'Service Control Manager'
+    EventID: 7045
+  selection_path:
+    ImagePath|contains:
+      - '\AppData\'
+      - '\Users\Public\'
+      - '\Temp\'
+      - '\ProgramData\'
+      - 'powershell'
+      - 'cmd /c'
+      - 'cmd.exe /c'
+      - '%COMSPEC%'
+      - 'mshta'
+      - 'rundll32'
+  condition: all of selection*
+falsepositives:
+  - Some legitimate updaters and drivers run from ProgramData. Allow-list by ServiceName and signed ImagePath.
+level: high

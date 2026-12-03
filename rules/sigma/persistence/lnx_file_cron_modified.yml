@@ -1,0 +1,35 @@
+title: Cron Configuration Modified Outside the Package Manager
+id: a5ff0286-68c1-4ef9-ab10-106f1a951959
+status: experimental
+description: |
+  Detects files created or modified in cron directories by something other than the package manager.
+  Attackers add cron jobs to keep access, run miners or re-download payloads.
+references:
+  - https://attack.mitre.org/techniques/T1053/003/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.persistence
+  - attack.execution
+  - attack.t1053.003
+logsource:
+  category: file_event
+  product: linux
+detection:
+  selection:
+    TargetFilename|startswith:
+      - '/etc/cron'
+      - '/var/spool/cron/'
+      - '/etc/anacrontab'
+  filter_optional_package_manager:
+    Image|endswith:
+      - '/dpkg'
+      - '/apt'
+      - '/apt-get'
+      - '/rpm'
+      - '/yum'
+      - '/dnf'
+  condition: selection and not 1 of filter_optional_*
+falsepositives:
+  - Configuration management (Ansible, Puppet, Chef) and admins editing crontab. Allow-list the automation account or process.
+level: medium

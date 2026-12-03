@@ -1,0 +1,131 @@
+win_reg_run_key_suspicious_value:
+  match:
+    - TargetObject: 'HKU\S-1-5-21-1111-2222-3333-1001\Software\Microsoft\Windows\CurrentVersion\Run\Updater'
+      Details: 'C:\Users\anna\AppData\Local\Temp\upd.exe'
+    - TargetObject: 'HKLM\Software\Microsoft\Windows\CurrentVersion\RunOnce\cfg'
+      Details: 'powershell.exe -w hidden -c "iex(gc C:\x.txt)"'
+  no_match:
+    - TargetObject: 'HKLM\Software\Microsoft\Windows\CurrentVersion\Run\SecurityHealth'
+      Details: 'C:\Windows\system32\SecurityHealthSystray.exe'
+    - TargetObject: 'HKU\S-1-5-21-1111-2222-3333-1001\Software\Microsoft\Windows\CurrentVersion\Explorer\RecentDocs\x'
+      Details: 'C:\Users\Public\notes.txt'
+
+win_proc_schtasks_create_suspicious:
+  match:
+    - Image: 'C:\Windows\System32\schtasks.exe'
+      OriginalFileName: 'schtasks.exe'
+      CommandLine: 'schtasks /create /sc minute /mo 30 /tn "OneDrive Sync" /tr "powershell -w hidden -enc SQBFAFgA"'
+    - Image: 'C:\Windows\System32\schtasks.exe'
+      OriginalFileName: 'schtasks.exe'
+      CommandLine: 'schtasks.exe -create -sc onlogon -tn upd -tr C:\Users\Public\upd.exe'
+  no_match:
+    - Image: 'C:\Windows\System32\schtasks.exe'
+      OriginalFileName: 'schtasks.exe'
+      CommandLine: 'schtasks /query /fo LIST /v'
+    - Image: 'C:\Windows\System32\schtasks.exe'
+      OriginalFileName: 'schtasks.exe'
+      CommandLine: 'schtasks /create /sc daily /tn Backup /tr "C:\Program Files\Backup\agent.exe"'
+
+win_security_scheduled_task_suspicious_content:
+  match:
+    - EventID: 4698
+      TaskName: '\Microsoft\Windows\UpdateCheck'
+      TaskContent: '<Exec><Command>powershell.exe</Command><Arguments>-nop -enc SQBFAFgA</Arguments></Exec>'
+  no_match:
+    - EventID: 4698
+      TaskName: '\Contoso\Inventory'
+      TaskContent: '<Exec><Command>C:\Program Files\Contoso\inventory.exe</Command></Exec>'
+    - EventID: 4699
+      TaskName: '\Microsoft\Windows\UpdateCheck'
+      TaskContent: '<Exec><Command>powershell.exe</Command></Exec>'
+
+win_system_service_install_suspicious_path:
+  match:
+    - Provider_Name: 'Service Control Manager'
+      EventID: 7045
+      ServiceName: 'WinSvcUpd'
+      ImagePath: '%COMSPEC% /c powershell -nop -w hidden -enc SQBFAFgA'
+    - Provider_Name: 'Service Control Manager'
+      EventID: 7045
+      ServiceName: 'hgwtr'
+      ImagePath: 'C:\Users\Public\hgwtr.exe'
+  no_match:
+    - Provider_Name: 'Service Control Manager'
+      EventID: 7045
+      ServiceName: 'VMTools'
+      ImagePath: '"C:\Program Files\VMware\VMware Tools\vmtoolsd.exe"'
+
+win_proc_net_user_or_group_add:
+  match:
+    - Image: 'C:\Windows\System32\net.exe'
+      OriginalFileName: 'net.exe'
+      CommandLine: 'net user support_tmp P@ssw0rd123! /add'
+    - Image: 'C:\Windows\System32\net1.exe'
+      OriginalFileName: 'net1.exe'
+      CommandLine: 'net1 localgroup administrators support_tmp /add'
+  no_match:
+    - Image: 'C:\Windows\System32\net.exe'
+      OriginalFileName: 'net.exe'
+      CommandLine: 'net user anna /domain'
+    - Image: 'C:\Windows\System32\net.exe'
+      OriginalFileName: 'net.exe'
+      CommandLine: 'net use Z: \\fileserver\share'
+
+win_file_startup_folder_script:
+  match:
+    - Image: 'C:\Windows\System32\wscript.exe'
+      TargetFilename: 'C:\Users\anna\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\sync.vbs'
+  no_match:
+    - Image: 'C:\Program Files\Microsoft OneDrive\OneDrive.exe'
+      TargetFilename: 'C:\Users\anna\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\OneDrive.lnk'
+    - Image: 'C:\Windows\System32\wscript.exe'
+      TargetFilename: 'C:\Users\anna\Documents\sync.vbs'
+
+win_wmi_event_consumer_created:
+  match:
+    - EventID: 20
+      Operation: 'Created'
+      Name: '"Updater"'
+      Type: 'Command Line'
+      Destination: '"powershell.exe -nop -enc SQBFAFgA"'
+  no_match:
+    - EventID: 20
+      Operation: 'Created'
+      Name: '"SCM Event Log Consumer"'
+      Type: 'Script'
+      Destination: '""'
+    - EventID: 19
+      Operation: 'Created'
+      Name: '"Updater"'
+
+lnx_file_cron_modified:
+  match:
+    - Image: '/usr/bin/bash'
+      TargetFilename: '/etc/cron.d/sysupdate'
+    - Image: '/usr/bin/crontab'
+      TargetFilename: '/var/spool/cron/crontabs/www-data'
+  no_match:
+    - Image: '/usr/bin/dpkg'
+      TargetFilename: '/etc/cron.daily/logrotate'
+    - Image: '/usr/bin/bash'
+      TargetFilename: '/etc/hosts'
+
+lnx_file_ssh_authorized_keys_modified:
+  match:
+    - Image: '/usr/bin/bash'
+      TargetFilename: '/root/.ssh/authorized_keys'
+  no_match:
+    - Image: '/usr/bin/ssh-keygen'
+      TargetFilename: '/home/dev/.ssh/known_hosts'
+
+azure_auditlogs_app_credential_added:
+  match:
+    - properties.message: 'Update application – Certificates and secrets management '
+      properties.initiatedBy: 'admin@contoso.onmicrosoft.com'
+    - properties.message: 'Add service principal credentials'
+      properties.initiatedBy: 'app-admin@contoso.onmicrosoft.com'
+  no_match:
+    - properties.message: 'Update application'
+      properties.initiatedBy: 'admin@contoso.onmicrosoft.com'
+    - properties.message: 'Add owner to application'
+      properties.initiatedBy: 'admin@contoso.onmicrosoft.com'

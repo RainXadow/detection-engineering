@@ -1,0 +1,27 @@
+title: Microsoft Defender for Cloud Plan or Alert Contact Changed
+id: e6417f40-0aa3-408c-a506-7e52bf1f4832
+status: experimental
+description: |
+  Detects changes to Defender for Cloud pricing (which includes switching a plan such as Defender for Servers off) and
+  removal of the security contacts that receive its alert emails. Both reduce detection or stop alerts reaching people.
+references:
+  - https://attack.mitre.org/techniques/T1685/
+  - https://learn.microsoft.com/en-us/azure/defender-for-cloud/connect-azure-subscription
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+logsource:
+  product: azure
+  service: activitylogs
+detection:
+  selection:
+    operationName:
+      - 'MICROSOFT.SECURITY/PRICINGS/WRITE'
+      - 'MICROSOFT.SECURITY/SECURITYCONTACTS/DELETE'
+  condition: selection
+falsepositives:
+  - Planned plan changes and cost reviews. The activity log does not show whether a plan was enabled or disabled,
+    so check the new state in Defender for Cloud.
+level: medium

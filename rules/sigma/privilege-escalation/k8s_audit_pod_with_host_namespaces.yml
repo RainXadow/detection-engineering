@@ -1,0 +1,37 @@
+title: Kubernetes Pod Created With Host PID, IPC or Network Namespace
+id: ad897c4a-6971-4005-b9e8-cef9d18d2985
+status: experimental
+description: |
+  Detects a pod created outside kube-system that shares the node's PID, IPC or network namespace. With hostPID a
+  container can see and attach to every process on the node, a short step from escaping to the host. Pod Security
+  Standards block these settings at the baseline level.
+references:
+  - https://attack.mitre.org/techniques/T1611/
+  - https://attack.mitre.org/techniques/T1610/
+  - https://kubernetes.io/docs/concepts/security/pod-security-standards/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.privilege-escalation
+  - attack.t1611
+  - attack.execution
+  - attack.t1610
+logsource:
+  product: kubernetes
+  service: audit
+  definition: 'Requires an audit policy that logs pod creation at Request or RequestResponse level, so that requestObject is present.'
+detection:
+  selection_create:
+    verb: 'create'
+    objectRef.resource: 'pods'
+  selection_host:
+    - requestObject.spec.hostPID: true
+    - requestObject.spec.hostIPC: true
+    - requestObject.spec.hostNetwork: true
+  filter_main_kube_system:
+    objectRef.namespace: 'kube-system'
+  condition: all of selection_* and not 1 of filter_main_*
+falsepositives:
+  - Monitoring agents, CNI and storage drivers deployed as DaemonSets in their own namespaces. Add those namespaces to
+    the filter.
+level: medium

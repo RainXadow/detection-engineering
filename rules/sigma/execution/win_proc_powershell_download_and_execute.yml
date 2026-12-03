@@ -1,0 +1,47 @@
+title: PowerShell Download and Execute in One Command Line
+id: 3d04ddef-caa4-433b-a468-7a989f698f66
+status: experimental
+description: |
+  Detects a PowerShell command line that downloads content and executes it in memory (a "download cradle"),
+  for example IEX (New-Object Net.WebClient).DownloadString('http://...').
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+  - https://attack.mitre.org/techniques/T1105/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.execution
+  - attack.t1059.001
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    - Image|endswith:
+        - '\powershell.exe'
+        - '\pwsh.exe'
+    - OriginalFileName:
+        - 'PowerShell.EXE'
+        - 'pwsh.dll'
+  selection_download:
+    CommandLine|contains:
+      - 'DownloadString('
+      - 'DownloadFile('
+      - 'DownloadData('
+      - 'Net.WebClient'
+      - 'Invoke-WebRequest'
+      - 'Invoke-RestMethod'
+      - 'iwr '
+      - 'irm '
+      - 'Start-BitsTransfer'
+  selection_exec:
+    CommandLine|contains:
+      - 'IEX'
+      - 'Invoke-Expression'
+      - '.Invoke('
+  condition: all of selection_*
+falsepositives:
+  - Installers that bootstrap themselves from the internet (for example Chocolatey or vendor install one-liners) run by administrators.
+level: high

@@ -1,0 +1,41 @@
+title: Linux Shell History Deleted or Disabled
+id: 52a57572-ac1c-4ccb-a82d-e0a68e73ee55
+status: experimental
+description: |
+  Detects attempts to delete, truncate or redirect shell history files, or to disable history for a session.
+  Attackers do this to hide the commands they ran on a compromised host.
+references:
+  - https://attack.mitre.org/techniques/T1070/003/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.stealth
+  - attack.defense-impairment
+  - attack.t1070.003
+  - attack.t1690
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_tool:
+    Image|endswith:
+      - '/rm'
+      - '/shred'
+      - '/truncate'
+      - '/unlink'
+      - '/ln'
+  selection_target:
+    CommandLine|contains:
+      - '.bash_history'
+      - '.zsh_history'
+      - '.sh_history'
+  selection_inline:
+    CommandLine|contains:
+      - 'unset HISTFILE'
+      - 'HISTFILE=/dev/null'
+      - 'HISTSIZE=0'
+      - 'history -c'
+  condition: (selection_tool and selection_target) or selection_inline
+falsepositives:
+  - Users cleaning their own history on personal machines. Unusual on servers.
+level: high

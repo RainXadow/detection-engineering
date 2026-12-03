@@ -1,0 +1,34 @@
+title: DCSync - Directory Replication Requested by a Non-Computer Account
+id: 9c0da978-e105-4695-a88c-bf032840304d
+status: experimental
+description: |
+  Detects event 4662 with the directory replication extended rights (DS-Replication-Get-Changes and -All) used by a
+  user account instead of a domain controller. That is how Mimikatz and secretsdump pull every password hash with DCSync.
+references:
+  - https://attack.mitre.org/techniques/T1003/006/
+  - https://learn.microsoft.com/en-us/windows/win32/adschema/r-ds-replication-get-changes-all
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.credential-access
+  - attack.t1003.006
+logsource:
+  product: windows
+  service: security
+  definition: 'Requires "Audit Directory Service Access" on domain controllers.'
+detection:
+  selection:
+    EventID: 4662
+    AccessMask: '0x100'
+    Properties|contains:
+      - '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2'
+      - '1131f6ad-9c07-11d1-f79f-00c04fc2dcd2'
+      - '89e95b76-444d-4c62-991a-0facbeda640c'
+  filter_main_computer_accounts:
+    SubjectUserName|endswith: '$'
+  filter_optional_entra_connect:
+    SubjectUserName|startswith: 'MSOL_'
+  condition: selection and not 1 of filter_*
+falsepositives:
+  - Directory synchronisation accounts (Entra Connect, some identity products). Allow-list them by account name.
+level: high

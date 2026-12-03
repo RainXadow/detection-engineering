@@ -1,0 +1,33 @@
+title: Mimikatz Module Commands in a Command Line
+id: 25f8b402-11f0-4683-b954-cc8f4bd83856
+status: experimental
+description: |
+  Detects Mimikatz module syntax (sekurlsa::, lsadump::, kerberos::golden...) in a process command line.
+  Renamed binaries keep the same commands, so this catches Mimikatz even when the file name is changed.
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+  - https://attack.mitre.org/techniques/T1558/001/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.credential-access
+  - attack.t1003.001
+  - attack.t1003.006
+  - attack.t1558.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+      - 'sekurlsa::'
+      - 'lsadump::'
+      - 'kerberos::golden'
+      - 'kerberos::ptt'
+      - 'privilege::debug'
+      - 'dpapi::'
+      - 'crypto::capi'
+  condition: selection
+falsepositives:
+  - Authorised penetration tests.
+level: critical

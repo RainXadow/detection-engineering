@@ -1,0 +1,25 @@
+title: SSH authorized_keys File Modified
+id: 5b2f889f-13b4-4c8d-be2a-a283e9658e9c
+status: experimental
+description: |
+  Detects writes to an authorized_keys file. Adding a public key gives an attacker password-less SSH access
+  that survives password resets.
+references:
+  - https://attack.mitre.org/techniques/T1098/004/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.persistence
+  - attack.t1098.004
+logsource:
+  category: file_event
+  product: linux
+detection:
+  selection:
+    TargetFilename|endswith:
+      - '/.ssh/authorized_keys'
+      - '/.ssh/authorized_keys2'
+  condition: selection
+falsepositives:
+  - Provisioning (cloud-init, configuration management) and users adding their own keys. Correlate with who made the change.
+level: medium

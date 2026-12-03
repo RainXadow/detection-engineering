@@ -1,0 +1,27 @@
+title: Azure RBAC Role Assignment Created
+id: 980b8742-c56e-45f3-a89d-f417830d1ff5
+status: experimental
+description: |
+  Detects a new Azure role assignment (Microsoft.Authorization/roleAssignments/write) on a subscription, resource group
+  or resource. Attackers with Owner or User Access Administrator rights grant roles to accounts or service principals
+  they control so that they keep access to the resources.
+references:
+  - https://attack.mitre.org/techniques/T1098/003/
+  - https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-list-portal
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.privilege-escalation
+  - attack.persistence
+  - attack.t1098.003
+logsource:
+  product: azure
+  service: activitylogs
+detection:
+  selection:
+    operationName: 'MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE'
+  condition: selection
+falsepositives:
+  - Infrastructure as code pipelines and access requests. Baseline the identities that normally assign roles and alert on
+    the rest, or raise the severity for Owner, Contributor and User Access Administrator.
+level: medium

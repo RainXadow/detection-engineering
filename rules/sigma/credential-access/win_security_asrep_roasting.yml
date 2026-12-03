@@ -1,0 +1,27 @@
+title: AS-REP Roasting - TGT Issued Without Pre-Authentication
+id: 7d42387b-16cb-4114-9a9d-711f0eaa2e34
+status: experimental
+description: |
+  Detects event 4768 where a TGT was issued with pre-authentication type 0 and RC4 encryption. Accounts with
+  "Do not require Kerberos preauthentication" let anyone request crackable material for them (AS-REP Roasting).
+references:
+  - https://attack.mitre.org/techniques/T1558/004/
+  - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4768
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.credential-access
+  - attack.t1558.004
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4768
+    PreAuthType: 0
+    TicketEncryptionType: '0x17'
+    Status: '0x0'
+  condition: selection
+falsepositives:
+  - Old systems that genuinely need pre-authentication disabled. Those accounts should be documented and have long random passwords.
+level: high

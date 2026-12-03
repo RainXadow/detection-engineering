@@ -1,0 +1,81 @@
+title: Failed Network or RDP Logon
+id: 842b3bdb-b01e-472e-ba1a-a15175654f07
+name: failed_network_logon
+status: experimental
+description: |
+  Base rule for the correlations below: failed logons (event 4625) over the network or RDP.
+  On its own it is far too noisy to alert on.
+references:
+  - https://attack.mitre.org/techniques/T1110/
+  - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4625
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.credential-access
+  - attack.t1110
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4625
+    LogonType:
+      - 3
+      - 10
+  condition: selection
+falsepositives:
+  - Users mistyping passwords, services with expired credentials.
+level: informational
+---
+title: Password Spraying - One Source Failing Against Many Accounts
+id: 283f4e5a-8235-4a9a-ac88-b10a28f32064
+status: experimental
+description: |
+  Correlation: the same source IP fails to log on as ten or more different accounts within 30 minutes.
+  Password spraying tries one or two common passwords across many accounts to stay under lockout thresholds.
+references:
+  - https://attack.mitre.org/techniques/T1110/003/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.credential-access
+  - attack.t1110.003
+correlation:
+  type: value_count
+  rules:
+    - failed_network_logon
+  group-by:
+    - IpAddress
+  timespan: 30m
+  condition:
+    field: TargetUserName
+    gte: 10
+falsepositives:
+  - A shared jump host or VDI gateway where many users mistype at the same time. Exclude those IPs.
+level: high
+---
+title: Brute Force - Many Failed Logons for One Account From One Source
+id: b0a7563b-349f-487b-a8a7-39fc05a39704
+status: experimental
+description: |
+  Correlation: twenty or more failed logons for the same account from the same source IP within ten minutes.
+references:
+  - https://attack.mitre.org/techniques/T1110/001/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.credential-access
+  - attack.t1110.001
+correlation:
+  type: event_count
+  rules:
+    - failed_network_logon
+  group-by:
+    - TargetUserName
+    - IpAddress
+  timespan: 10m
+  condition:
+    gte: 20
+falsepositives:
+  - A service or mapped drive retrying with an old password after a password change.
+level: medium

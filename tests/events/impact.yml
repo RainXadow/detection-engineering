@@ -1,0 +1,28 @@
+win_proc_inhibit_system_recovery:
+  match:
+    - Image: 'C:\Windows\System32\vssadmin.exe'
+      CommandLine: 'vssadmin.exe delete shadows /all /quiet'
+    - Image: 'C:\Windows\System32\wbem\WMIC.exe'
+      CommandLine: 'wmic shadowcopy delete'
+    - Image: 'C:\Windows\System32\bcdedit.exe'
+      CommandLine: 'bcdedit /set {default} recoveryenabled No'
+    - Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: 'powershell -c "Get-WmiObject Win32_ShadowCopy | ForEach-Object { $_.Delete() }"'
+  no_match:
+    - Image: 'C:\Windows\System32\vssadmin.exe'
+      CommandLine: 'vssadmin list shadows'
+    - Image: 'C:\Windows\System32\bcdedit.exe'
+      CommandLine: 'bcdedit /enum'
+
+win_proc_security_and_backup_services_stopped:
+  correlations:
+    'Many Backup, Database or Security Services Stopped in a Short Time':
+      match:
+        - {timestamp: '2026-12-03 02:10:00', Image: 'C:\Windows\System32\net.exe', CommandLine: 'net stop "Veeam Backup Service" /y', Computer: 'FS01.corp.local'}
+        - {timestamp: '2026-12-03 02:10:02', Image: 'C:\Windows\System32\net.exe', CommandLine: 'net stop MSSQLSERVER /y', Computer: 'FS01.corp.local'}
+        - {timestamp: '2026-12-03 02:10:04', Image: 'C:\Windows\System32\sc.exe', CommandLine: 'sc config VSS start= disabled', Computer: 'FS01.corp.local'}
+        - {timestamp: '2026-12-03 02:10:06', Image: 'C:\Windows\System32\taskkill.exe', CommandLine: 'taskkill /F /IM sqlservr.exe', Computer: 'FS01.corp.local'}
+      no_match:
+        - {timestamp: '2026-12-03 23:00:00', Image: 'C:\Windows\System32\net.exe', CommandLine: 'net stop MSSQLSERVER', Computer: 'SQL01.corp.local'}
+        - {timestamp: '2026-12-03 23:30:00', Image: 'C:\Windows\System32\net.exe', CommandLine: 'net start MSSQLSERVER', Computer: 'SQL01.corp.local'}
+        - {timestamp: '2026-12-03 23:31:00', Image: 'C:\Windows\System32\net.exe', CommandLine: 'net stop Spooler', Computer: 'SQL01.corp.local'}

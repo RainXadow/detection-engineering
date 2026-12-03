@@ -1,0 +1,38 @@
+title: Certutil Used to Download or Decode a File
+id: 9ab093ae-2a75-4ba1-96b8-0044959a484e
+status: experimental
+description: |
+  Detects certutil.exe downloading from a URL (-urlcache, -verifyctl) or decoding Base64/hex content (-decode, -decodehex).
+  Attackers use this signed binary as a downloader and to unpack payloads delivered as text.
+references:
+  - https://attack.mitre.org/techniques/T1105/
+  - https://attack.mitre.org/techniques/T1140/
+  - https://lolbas-project.github.io/lolbas/Binaries/Certutil/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.command-and-control
+  - attack.t1105
+  - attack.stealth
+  - attack.t1140
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    - Image|endswith: '\certutil.exe'
+    - OriginalFileName: 'CertUtil.exe'
+  selection_download_flag:
+    CommandLine|windash|contains:
+      - ' -urlcache '
+      - ' -verifyctl '
+  selection_download_url:
+    CommandLine|contains: 'http'
+  selection_decode:
+    CommandLine|windash|contains:
+      - ' -decode '
+      - ' -decodehex '
+  condition: selection_img and ((selection_download_flag and selection_download_url) or selection_decode)
+falsepositives:
+  - PKI administrators decoding certificates with -decode. Rare outside PKI servers.
+level: high

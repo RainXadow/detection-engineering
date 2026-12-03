@@ -1,0 +1,41 @@
+title: Active Directory Reconnaissance With AdFind or SharpHound
+id: 9143207e-ef8f-46f5-ac9f-026934d05736
+status: experimental
+description: |
+  Detects AdFind queries for users, computers, groups and trusts, and SharpHound or BloodHound collection.
+  Ransomware affiliates use both to map the domain and find a path to Domain Admins.
+references:
+  - https://attack.mitre.org/techniques/T1087/002/
+  - https://attack.mitre.org/techniques/T1482/
+  - https://attack.mitre.org/software/S0521/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.discovery
+  - attack.t1087.002
+  - attack.t1069.002
+  - attack.t1482
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_adfind:
+    CommandLine|contains:
+      - 'objectcategory=person'
+      - 'objectcategory=computer'
+      - 'objectcategory=group'
+      - 'objectcategory=organizationalUnit'
+      - 'trustdmp'
+      - 'dclist'
+      - 'domainlist'
+  selection_sharphound_cmd:
+    CommandLine|contains:
+      - '-CollectionMethod'
+      - '--CollectionMethods'
+      - 'Invoke-BloodHound'
+  selection_sharphound_img:
+    Image|endswith: '\SharpHound.exe'
+  condition: 1 of selection_*
+falsepositives:
+  - AD administrators or auditors running these tools on purpose. They should be known in advance.
+level: high

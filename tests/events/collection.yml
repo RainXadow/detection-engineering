@@ -1,0 +1,7 @@
+azure_activity_disk_export_sas:
+  match:
+    - operationName: 'Microsoft.Compute/disks/beginGetAccess/action'
+      caller: 'anna@contoso.onmicrosoft.com'
+  no_match:
+    - operationName: 'Microsoft.Compute/disks/write'
+      caller: 'anna@contoso.onmicrosoft.com'

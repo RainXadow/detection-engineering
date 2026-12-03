@@ -1,0 +1,34 @@
+title: Rundll32 Running Script Code or Without Arguments
+id: d1012add-0c91-46e1-ac2b-f13d9691f36b
+status: experimental
+description: |
+  Detects rundll32.exe running JavaScript through mshtml (RunHTMLApplication) or started with no arguments at all.
+  An argument-less rundll32 is a classic sacrificial process for injected code, for example Cobalt Strike's default spawn-to.
+references:
+  - https://attack.mitre.org/techniques/T1218/011/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1218.011/T1218.011.md
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.stealth
+  - attack.t1218.011
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    - Image|endswith: '\rundll32.exe'
+    - OriginalFileName: 'RUNDLL32.EXE'
+  selection_script:
+    CommandLine|contains:
+      - 'javascript:'
+      - 'RunHTMLApplication'
+      - 'mshtml,'
+  selection_no_args:
+    CommandLine|endswith:
+      - 'rundll32.exe'
+      - 'rundll32.exe"'
+  condition: selection_img and (selection_script or selection_no_args)
+falsepositives:
+  - Rare. Check the parent process when rundll32 has no arguments.
+level: high

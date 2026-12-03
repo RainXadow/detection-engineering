@@ -1,0 +1,45 @@
+title: LOLBin Making an Outbound Connection to a Public IP
+id: 7184cd89-8f61-4125-a92e-3a68a44f1b83
+status: experimental
+description: |
+  Detects Sysmon network connections (event 3) initiated by binaries that rarely need the internet, such as rundll32,
+  regsvr32, mshta, msbuild or the script hosts. It catches downloaders and C2 beacons hosted in signed binaries.
+references:
+  - https://attack.mitre.org/techniques/T1218/
+  - https://attack.mitre.org/techniques/T1071/001/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.command-and-control
+  - attack.t1071.001
+  - attack.stealth
+  - attack.t1218
+logsource:
+  category: network_connection
+  product: windows
+detection:
+  selection:
+    Initiated: 'true'
+    Image|endswith:
+      - '\rundll32.exe'
+      - '\regsvr32.exe'
+      - '\mshta.exe'
+      - '\msbuild.exe'
+      - '\installutil.exe'
+      - '\regasm.exe'
+      - '\regsvcs.exe'
+      - '\cmstp.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\certutil.exe'
+  filter_main_private_ranges:
+    DestinationIp|cidr:
+      - '10.0.0.0/8'
+      - '172.16.0.0/12'
+      - '192.168.0.0/16'
+      - '127.0.0.0/8'
+      - '169.254.0.0/16'
+  condition: selection and not 1 of filter_main_*
+falsepositives:
+  - Some control panel applets and installers reach the internet through rundll32. Baseline by destination and command line.
+level: medium

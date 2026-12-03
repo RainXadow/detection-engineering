@@ -1,0 +1,44 @@
+title: Impacket-Style Remote Command Execution Output Redirect
+id: 6eb62b92-4841-4f9d-a35c-07bdf4fc5c49
+status: experimental
+description: |
+  Detects the command line pattern of Impacket wmiexec, smbexec and dcomexec: cmd.exe /Q /c with output redirected to
+  a file on the local ADMIN$ or C$ share through \\127.0.0.1\. The parent shows which method was used:
+  WmiPrvSE for wmiexec, services.exe for smbexec, mmc or explorer for dcomexec.
+references:
+  - https://attack.mitre.org/techniques/T1047/
+  - https://attack.mitre.org/techniques/T1021/002/
+  - https://github.com/fortra/impacket
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.lateral-movement
+  - attack.execution
+  - attack.t1021.002
+  - attack.t1021.003
+  - attack.t1047
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '\WmiPrvSE.exe'
+      - '\services.exe'
+      - '\mmc.exe'
+      - '\explorer.exe'
+  selection_cmd:
+    CommandLine|contains|all:
+      - 'cmd.exe'
+      - '/Q'
+      - '/c'
+      - '\\\\127.0.0.1\\'
+  selection_redirect:
+    # wmiexec writes 2>&1; smbexec escapes it as 2^>^&1 inside a batch file
+    CommandLine|contains:
+      - '2>&1'
+      - '2^>^&1'
+  condition: all of selection_*
+falsepositives:
+  - None expected. Legitimate tools do not write command output to the loopback admin share.
+level: high

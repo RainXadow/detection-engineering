@@ -1,0 +1,41 @@
+win_proc_discovery_command_burst:
+  correlations:
+    'Burst of Discovery Commands by One User':
+      match:
+        - {timestamp: '2026-12-03 11:00:00', Image: 'C:\Windows\System32\whoami.exe', User: 'CORP\anna', Computer: 'WS-0142.corp.local'}
+        - {timestamp: '2026-12-03 11:00:20', Image: 'C:\Windows\System32\net.exe', User: 'CORP\anna', Computer: 'WS-0142.corp.local'}
+        - {timestamp: '2026-12-03 11:00:40', Image: 'C:\Windows\System32\nltest.exe', User: 'CORP\anna', Computer: 'WS-0142.corp.local'}
+        - {timestamp: '2026-12-03 11:01:00', Image: 'C:\Windows\System32\ipconfig.exe', User: 'CORP\anna', Computer: 'WS-0142.corp.local'}
+        - {timestamp: '2026-12-03 11:01:30', Image: 'C:\Windows\System32\systeminfo.exe', User: 'CORP\anna', Computer: 'WS-0142.corp.local'}
+      no_match:
+        - {timestamp: '2026-12-03 11:00:00', Image: 'C:\Windows\System32\ipconfig.exe', User: 'CORP\helpdesk', Computer: 'WS-0150.corp.local'}
+        - {timestamp: '2026-12-03 11:00:10', Image: 'C:\Windows\System32\ipconfig.exe', User: 'CORP\helpdesk', Computer: 'WS-0150.corp.local'}
+        - {timestamp: '2026-12-03 11:00:20', Image: 'C:\Windows\System32\whoami.exe', User: 'CORP\helpdesk', Computer: 'WS-0150.corp.local'}
+        - {timestamp: '2026-12-03 11:20:00', Image: 'C:\Windows\System32\net.exe', User: 'CORP\helpdesk', Computer: 'WS-0150.corp.local'}
+        - {timestamp: '2026-12-03 11:40:00', Image: 'C:\Windows\System32\systeminfo.exe', User: 'CORP\helpdesk', Computer: 'WS-0150.corp.local'}
+        - {timestamp: '2026-12-03 11:41:00', Image: 'C:\Windows\System32\notepad.exe', User: 'CORP\helpdesk', Computer: 'WS-0150.corp.local'}
+
+win_proc_ad_reconnaissance_tools:
+  match:
+    - Image: 'C:\Users\Public\af.exe'
+      CommandLine: 'af.exe -f "(objectcategory=person)" > ad_users.txt'
+    - Image: 'C:\Users\Public\SharpHound.exe'
+      CommandLine: 'SharpHound.exe'
+    - Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: 'powershell -c Invoke-BloodHound -CollectionMethod All'
+  no_match:
+    - Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+      CommandLine: 'powershell -c Get-ADUser anna'
+
+win_proc_nltest_domain_discovery:
+  match:
+    - Image: 'C:\Windows\System32\nltest.exe'
+      OriginalFileName: 'nltestrk.exe'
+      CommandLine: 'nltest /domain_trusts /all_trusts'
+    - Image: 'C:\Windows\System32\nltest.exe'
+      OriginalFileName: 'nltestrk.exe'
+      CommandLine: 'nltest /dclist:corp.local'
+  no_match:
+    - Image: 'C:\Windows\System32\nltest.exe'
+      OriginalFileName: 'nltestrk.exe'
+      CommandLine: 'nltest /sc_query:corp.local'

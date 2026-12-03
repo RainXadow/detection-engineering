@@ -1,0 +1,30 @@
+title: AMSI Bypass Attempt in PowerShell Script Block
+id: 94a96abd-0a74-4963-a60b-1517b5c2bb89
+status: experimental
+description: |
+  Detects PowerShell script blocks (event 4104) that disable the Antimalware Scan Interface, either by setting
+  amsiInitFailed through reflection or by patching AmsiScanBuffer in memory. Attackers do this before loading tooling
+  that AMSI would otherwise block.
+references:
+  - https://attack.mitre.org/techniques/T1562/001/
+  - https://learn.microsoft.com/en-us/windows/win32/amsi/antimalware-scan-interface-portal
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+logsource:
+  category: ps_script
+  product: windows
+  definition: 'Requires PowerShell Script Block Logging.'
+detection:
+  selection_reflection:
+    ScriptBlockText|contains: 'amsiInitFailed'
+  selection_patch:
+    ScriptBlockText|contains|all:
+      - 'AmsiScanBuffer'
+      - 'VirtualProtect'
+  condition: 1 of selection_*
+falsepositives:
+  - Security research and red team tooling on dedicated test hosts.
+level: high

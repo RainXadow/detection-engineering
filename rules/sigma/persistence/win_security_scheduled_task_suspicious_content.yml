@@ -1,0 +1,39 @@
+title: Scheduled Task Registered With Suspicious Content (Event 4698)
+id: 6d1cba9f-ae57-4ab3-b3b3-ab8ee624d63d
+status: experimental
+description: |
+  Detects Security event 4698 (a scheduled task was created) where the task XML runs PowerShell, an encoded command,
+  a LOLBin or a binary from a user-writable folder. Unlike process-based rules, this also catches tasks created through
+  the Task Scheduler API or COM, for example by Register-ScheduledTask or Impacket atexec.
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+  - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4698
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.persistence
+  - attack.execution
+  - attack.t1053.005
+logsource:
+  product: windows
+  service: security
+  definition: 'Requires "Audit Other Object Access Events" (Success).'
+detection:
+  selection:
+    EventID: 4698
+  selection_content:
+    TaskContent|contains:
+      - 'powershell'
+      - ' -enc'
+      - 'cmd.exe /c'
+      - 'mshta'
+      - 'rundll32'
+      - 'regsvr32'
+      - '\AppData\'
+      - '\Users\Public\'
+      - 'http://'
+      - 'https://'
+  condition: all of selection*
+falsepositives:
+  - Vendor agents that register maintenance tasks running PowerShell. Baseline by TaskName and SubjectUserName.
+level: medium

@@ -1,0 +1,39 @@
+title: Renamed Dual-Use Tool Detected by Original File Name
+id: cb59a2c5-4ecc-4941-8ea4-ba94b6cee03c
+status: experimental
+description: |
+  Detects well-known dual-use tools (PsExec, ProcDump, Rclone, AdFind, Plink, Mimikatz) running under a different file name.
+  The PE OriginalFileName does not change when the file is renamed, so a mismatch is a strong sign of evasion.
+references:
+  - https://attack.mitre.org/techniques/T1036/003/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.stealth
+  - attack.t1036.003
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    OriginalFileName:
+      - 'psexec.c'
+      - 'procdump'
+      - 'rclone.exe'
+      - 'AdFind.exe'
+      - 'Plink'
+      - 'mimikatz.exe'
+  filter_main_expected_name:
+    Image|endswith:
+      - '\psexec.exe'
+      - '\psexec64.exe'
+      - '\procdump.exe'
+      - '\procdump64.exe'
+      - '\rclone.exe'
+      - '\adfind.exe'
+      - '\plink.exe'
+      - '\mimikatz.exe'
+  condition: selection and not 1 of filter_main_*
+falsepositives:
+  - Admins who rename tools for convenience (for example psexec_v2.exe). Still worth a review.
+level: high

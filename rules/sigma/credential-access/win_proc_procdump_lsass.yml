@@ -1,0 +1,33 @@
+title: LSASS Dumped With ProcDump
+id: d9576252-7f22-4fdf-8e20-515403ea0cf3
+status: experimental
+description: |
+  Detects Sysinternals ProcDump (or any tool using the same syntax) creating a full memory dump of LSASS.
+  ProcDump is signed by Microsoft, which is why attackers like using it for credential theft.
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+  - https://learn.microsoft.com/en-us/sysinternals/downloads/procdump
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.credential-access
+  - attack.t1003.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_tool:
+    - Image|endswith:
+        - '\procdump.exe'
+        - '\procdump64.exe'
+    - OriginalFileName: 'procdump'
+  selection_lsass:
+    CommandLine|contains: 'lsass'
+  selection_generic:
+    CommandLine|contains|all:
+      - ' -ma '
+      - 'lsass'
+  condition: (selection_tool and selection_lsass) or selection_generic
+falsepositives:
+  - Microsoft support cases that ask for an LSASS dump. These should be planned and rare.
+level: high

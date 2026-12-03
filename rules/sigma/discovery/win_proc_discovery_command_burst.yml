@@ -1,0 +1,71 @@
+title: Windows Discovery Tool Executed
+id: 3350e3d0-14b5-4899-af99-097581cc7a19
+name: windows_discovery_tool
+status: experimental
+description: |
+  Base rule for the correlation below: built-in tools used to discover the user, host, network and domain.
+  Each one alone is normal admin activity.
+references:
+  - https://attack.mitre.org/tactics/TA0007/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.discovery
+  - attack.t1033
+  - attack.t1082
+  - attack.t1016
+  - attack.t1069
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith:
+      - '\whoami.exe'
+      - '\net.exe'
+      - '\net1.exe'
+      - '\nltest.exe'
+      - '\ipconfig.exe'
+      - '\systeminfo.exe'
+      - '\quser.exe'
+      - '\qwinsta.exe'
+      - '\tasklist.exe'
+      - '\arp.exe'
+      - '\route.exe'
+      - '\netstat.exe'
+      - '\hostname.exe'
+      - '\dsquery.exe'
+  condition: selection
+falsepositives:
+  - Everyday administration and troubleshooting.
+level: informational
+---
+title: Burst of Discovery Commands by One User
+id: 4502e32e-8e6f-4c91-82c9-0205b9a50549
+status: experimental
+description: |
+  Correlation: one user runs five or more different discovery tools on the same host within five minutes.
+  Hands-on-keyboard attackers and post-exploitation scripts run whoami, net group, nltest, ipconfig and systeminfo
+  back to back right after landing on a host.
+references:
+  - https://attack.mitre.org/tactics/TA0007/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.discovery
+  - attack.t1087
+  - attack.t1082
+correlation:
+  type: value_count
+  rules:
+    - windows_discovery_tool
+  group-by:
+    - User
+    - Computer
+  timespan: 5m
+  condition:
+    field: Image
+    gte: 5
+falsepositives:
+  - Helpdesk troubleshooting sessions and inventory scripts. Exclude known admin accounts or management hosts.
+level: medium

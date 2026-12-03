@@ -1,0 +1,24 @@
+title: Security Event Log Cleared
+id: 99994b45-7eea-4d42-a5af-51af92f5fb6f
+status: experimental
+description: |
+  Detects event 1102, written when the Security log is cleared. Attackers clear logs to remove evidence after an intrusion.
+  The System log equivalent is event 104 and can be added as a separate rule.
+references:
+  - https://attack.mitre.org/techniques/T1070/001/
+  - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-1102
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.defense-impairment
+  - attack.t1685.005
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 1102
+  condition: selection
+falsepositives:
+  - Administrators clearing logs during troubleshooting, which should not happen on servers that forward logs to a SIEM.
+level: high

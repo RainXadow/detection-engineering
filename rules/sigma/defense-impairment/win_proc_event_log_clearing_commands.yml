@@ -1,0 +1,32 @@
+title: Event Log Cleared With wevtutil or PowerShell
+id: 4237331e-e89f-4061-96ba-c394fc20ebb1
+status: experimental
+description: |
+  Detects wevtutil clear-log and the PowerShell cmdlets that clear or shrink event logs.
+  Complements the 1102 rule: it shows which process and user ran the command, and covers logs other than Security.
+references:
+  - https://attack.mitre.org/techniques/T1070/001/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1070.001/T1070.001.md
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.defense-impairment
+  - attack.t1685.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_wevtutil:
+    Image|endswith: '\wevtutil.exe'
+    CommandLine|contains:
+      - ' cl '
+      - ' clear-log '
+  selection_powershell:
+    CommandLine|contains:
+      - 'Clear-EventLog'
+      - 'Remove-EventLog'
+      - 'Limit-EventLog'
+  condition: 1 of selection_*
+falsepositives:
+  - Lab or kiosk machines reset by scripts.
+level: high

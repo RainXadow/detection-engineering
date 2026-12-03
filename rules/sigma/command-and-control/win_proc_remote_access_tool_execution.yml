@@ -1,0 +1,34 @@
+title: Remote Access Software Executed
+id: 99c06dac-61dd-4b0a-92ac-33f10e96fac4
+status: experimental
+description: |
+  Detects common remote monitoring and management (RMM) tools. Attackers install them to keep interactive access that
+  looks like normal IT support and is often allowed through the firewall.
+references:
+  - https://attack.mitre.org/techniques/T1219/
+  - https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.command-and-control
+  - attack.t1219
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith:
+      - '\AnyDesk.exe'
+      - '\TeamViewer.exe'
+      - '\ScreenConnect.ClientService.exe'
+      - '\ScreenConnect.WindowsClient.exe'
+      - '\AteraAgent.exe'
+      - '\rustdesk.exe'
+      - '\SRService.exe'
+      - '\LogMeIn.exe'
+      - '\tvnserver.exe'
+      - '\Supremo.exe'
+  condition: selection
+falsepositives:
+  - The organisation's approved RMM tool. Remove it from the list or filter it by signer and install path.
+level: medium

@@ -1,0 +1,85 @@
+win_security_member_added_to_privileged_group:
+  match:
+    - EventID: 4728
+      TargetUserName: 'Domain Admins'
+      MemberName: 'CN=support_tmp,CN=Users,DC=corp,DC=local'
+      SubjectUserName: 'anna'
+    - EventID: 4732
+      TargetUserName: 'Administrators'
+      MemberName: '-'
+      SubjectUserName: 'anna'
+  no_match:
+    - EventID: 4732
+      TargetUserName: 'Remote Desktop Users'
+      MemberName: '-'
+      SubjectUserName: 'helpdesk'
+    - EventID: 4729
+      TargetUserName: 'Domain Admins'
+      MemberName: 'CN=old_admin,CN=Users,DC=corp,DC=local'
+      SubjectUserName: 'anna'
+
+win_reg_uac_bypass_shell_open_command:
+  match:
+    - TargetObject: 'HKU\S-1-5-21-1111-2222-3333-1001_Classes\ms-settings\shell\open\command\(Default)'
+      Details: 'C:\Users\Public\payload.exe'
+    - TargetObject: 'HKU\S-1-5-21-1111-2222-3333-1001\Software\Classes\mscfile\shell\open\command\(Default)'
+      Details: 'cmd.exe /c start C:\Users\Public\p.exe'
+  no_match:
+    - TargetObject: 'HKLM\SOFTWARE\Classes\mscfile\shell\open\command\(Default)'
+      Details: '%SystemRoot%\system32\mmc.exe "%1" %*'
+    - TargetObject: 'HKU\S-1-5-21-1111-2222-3333-1001\Software\Classes\.txt\OpenWithProgids\txtfile'
+      Details: ''
+
+azure_activity_role_assignment_created:
+  match:
+    - operationName: 'Microsoft.Authorization/roleAssignments/write'
+      caller: 'devops-sp@contoso.onmicrosoft.com'
+  no_match:
+    - operationName: 'Microsoft.Authorization/roleAssignments/delete'
+      caller: 'devops-sp@contoso.onmicrosoft.com'
+    - operationName: 'Microsoft.Authorization/roleDefinitions/read'
+      caller: 'anna@contoso.onmicrosoft.com'
+
+k8s_audit_cluster_admin_binding:
+  match:
+    - verb: 'create'
+      objectRef.resource: 'clusterrolebindings'
+      requestObject.roleRef.name: 'cluster-admin'
+      user.username: 'dev-user@contoso.com'
+  no_match:
+    - verb: 'create'
+      objectRef.resource: 'rolebindings'
+      requestObject.roleRef.name: 'view'
+      user.username: 'dev-user@contoso.com'
+    - verb: 'get'
+      objectRef.resource: 'clusterrolebindings'
+      requestObject.roleRef.name: 'cluster-admin'
+      user.username: 'dev-user@contoso.com'
+
+k8s_audit_pod_with_host_namespaces:
+  match:
+    - verb: 'create'
+      objectRef.resource: 'pods'
+      objectRef.namespace: 'default'
+      requestObject.spec.hostPID: true
+      requestObject.spec.hostIPC: false
+      requestObject.spec.hostNetwork: false
+    - verb: 'create'
+      objectRef.resource: 'pods'
+      objectRef.namespace: 'payments'
+      requestObject.spec.hostPID: false
+      requestObject.spec.hostIPC: false
+      requestObject.spec.hostNetwork: true
+  no_match:
+    - verb: 'create'
+      objectRef.resource: 'pods'
+      objectRef.namespace: 'kube-system'
+      requestObject.spec.hostPID: false
+      requestObject.spec.hostIPC: false
+      requestObject.spec.hostNetwork: true
+    - verb: 'create'
+      objectRef.resource: 'pods'
+      objectRef.namespace: 'default'
+      requestObject.spec.hostPID: false
+      requestObject.spec.hostIPC: false
+      requestObject.spec.hostNetwork: false

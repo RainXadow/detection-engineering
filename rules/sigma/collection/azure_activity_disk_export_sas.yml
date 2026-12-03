@@ -1,0 +1,30 @@
+title: Azure Managed Disk or Snapshot Export URL Generated
+id: 4bba738a-a2f0-4715-bed7-4b6880b28336
+status: experimental
+description: |
+  Detects a SAS download URL being generated for a managed disk or snapshot (beginGetAccess). Anyone with the URL can
+  download the whole disk. Attackers use it to copy a domain controller's disk and extract ntds.dit offline, or to take
+  data out of the tenant without touching the VM.
+references:
+  - https://attack.mitre.org/techniques/T1530/
+  - https://attack.mitre.org/techniques/T1537/
+  - https://learn.microsoft.com/en-us/azure/virtual-machines/windows/download-vhd
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.collection
+  - attack.t1530
+  - attack.exfiltration
+  - attack.t1537
+logsource:
+  product: azure
+  service: activitylogs
+detection:
+  selection:
+    operationName:
+      - 'MICROSOFT.COMPUTE/DISKS/BEGINGETACCESS/ACTION'
+      - 'MICROSOFT.COMPUTE/SNAPSHOTS/BEGINGETACCESS/ACTION'
+  condition: selection
+falsepositives:
+  - Migrations and backup tools that export disks. Should be rare and planned.
+level: high

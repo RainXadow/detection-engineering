@@ -1,0 +1,33 @@
+title: BITS Job Created With bitsadmin
+id: d895a54f-4a8a-42e9-9bf9-e5624d9651b7
+status: experimental
+description: |
+  Detects bitsadmin.exe creating transfer jobs or setting a notify command. BITS downloads survive reboots and run in
+  the background, and SetNotifyCmdLine can be used for persistence.
+references:
+  - https://attack.mitre.org/techniques/T1197/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1197/T1197.md
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.command-and-control
+  - attack.t1105
+  - attack.persistence
+  - attack.stealth
+  - attack.t1197
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    - Image|endswith: '\bitsadmin.exe'
+    - OriginalFileName: 'bitsadmin.exe'
+  selection_cmd:
+    CommandLine|windash|contains:
+      - ' -transfer '
+      - ' -addfile '
+      - ' -SetNotifyCmdLine '
+  condition: all of selection_*
+falsepositives:
+  - Legacy software update scripts. bitsadmin is deprecated in favour of the PowerShell BITS cmdlets.
+level: medium

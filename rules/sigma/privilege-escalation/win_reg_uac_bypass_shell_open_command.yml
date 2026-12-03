@@ -1,0 +1,31 @@
+title: UAC Bypass Through a Hijacked shell\open\command Key
+id: 2d111dee-c2ae-4e07-973f-9fe986a20909
+status: experimental
+description: |
+  Detects writes to the ms-settings or mscfile shell\open\command keys in a user's hive (HKCU, which Sysmon
+  logs as HKU\<SID>\Software\Classes or HKU\<SID>_Classes). Auto-elevating binaries such as
+  fodhelper.exe, computerdefaults.exe and eventvwr.exe read these keys, so a command placed there runs elevated
+  without a UAC prompt.
+references:
+  - https://attack.mitre.org/techniques/T1548/002/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1548.002/T1548.002.md
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.privilege-escalation
+  - attack.t1548.002
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    TargetObject|endswith:
+      - '\ms-settings\shell\open\command\(Default)'
+      - '\ms-settings\shell\open\command\DelegateExecute'
+      - '\mscfile\shell\open\command\(Default)'
+  filter_main_machine_hive:
+    TargetObject|startswith: 'HKLM\'
+  condition: selection and not 1 of filter_main_*
+falsepositives:
+  - Very unlikely. Legitimate software does not register these handlers under the user's hive.
+level: high

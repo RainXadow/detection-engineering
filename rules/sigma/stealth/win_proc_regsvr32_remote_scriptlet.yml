@@ -1,0 +1,31 @@
+title: Regsvr32 Loading a Remote Scriptlet (Squiblydoo)
+id: f9ba9ca7-0e77-462c-9059-b0a32270dcb4
+status: experimental
+description: |
+  Detects regsvr32.exe called with /i:http(s) or loading scrobj.dll. This runs a remote COM scriptlet (.sct)
+  through a signed Microsoft binary, a technique known as Squiblydoo.
+references:
+  - https://attack.mitre.org/techniques/T1218/010/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1218.010/T1218.010.md
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.stealth
+  - attack.t1218.010
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    - Image|endswith: '\regsvr32.exe'
+    - OriginalFileName: 'REGSVR32.EXE'
+  selection_remote:
+    CommandLine|windash|contains:
+      - '-i:http'
+      - '-i:ftp'
+  selection_scrobj:
+    CommandLine|contains: 'scrobj.dll'
+  condition: selection_img and (selection_remote or selection_scrobj)
+falsepositives:
+  - Very rare in production environments.
+level: high

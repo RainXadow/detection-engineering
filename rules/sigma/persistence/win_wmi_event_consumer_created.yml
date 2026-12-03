@@ -1,0 +1,27 @@
+title: WMI Event Consumer Created
+id: e5dd2c5f-3c7e-4924-9910-9062306af5df
+status: experimental
+description: |
+  Detects Sysmon event 20 (WmiEventConsumer activity). Permanent WMI event subscriptions run a command or script
+  when a trigger fires, survive reboots and are hard to spot, so they are a favourite fileless persistence method.
+references:
+  - https://attack.mitre.org/techniques/T1546/003/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1546.003/T1546.003.md
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1546.003
+logsource:
+  category: wmi_event
+  product: windows
+detection:
+  selection:
+    EventID: 20
+  filter_main_default:
+    Name|contains: 'SCM Event Log Consumer'
+  condition: selection and not 1 of filter_main_*
+falsepositives:
+  - Some management and monitoring products register consumers. Baseline them per product and allow-list by Name.
+level: high

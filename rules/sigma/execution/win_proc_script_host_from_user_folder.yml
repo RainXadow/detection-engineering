@@ -1,0 +1,45 @@
+title: Script Host Running a Script From a User-Writable Folder
+id: 9d6fb707-b671-416e-a65b-94e7f2a0a31d
+status: experimental
+description: |
+  Detects wscript.exe or cscript.exe running a JavaScript, VBScript or WSF file from Downloads, Temp, Desktop, AppData or Public.
+  This is how many phishing attachments (often inside ZIP archives) start their infection chain.
+references:
+  - https://attack.mitre.org/techniques/T1059/005/
+  - https://attack.mitre.org/techniques/T1059/007/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.execution
+  - attack.t1059.005
+  - attack.t1059.007
+  - attack.t1204.002
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    - Image|endswith:
+        - '\wscript.exe'
+        - '\cscript.exe'
+    - OriginalFileName:
+        - 'wscript.exe'
+        - 'cscript.exe'
+  selection_path:
+    CommandLine|contains:
+      - '\Downloads\'
+      - '\AppData\Local\Temp\'
+      - '\AppData\Roaming\'
+      - '\Users\Public\'
+      - '\Desktop\'
+  selection_ext:
+    CommandLine|contains:
+      - '.js'
+      - '.vbs'
+      - '.vbe'
+      - '.wsf'
+      - '.wsh'
+  condition: all of selection_*
+falsepositives:
+  - Login or helpdesk scripts copied to a user's desktop. Legitimate scripts usually run from NETLOGON or Program Files.
+level: medium

@@ -1,0 +1,30 @@
+title: Process Created Through WMIC
+id: 3efb3696-858f-48aa-aa68-b3453e8a8e01
+status: experimental
+description: |
+  Detects "wmic process call create", which starts a process through WMI.
+  It is used to execute payloads, break the parent-child chain, and with /node: to execute on remote hosts.
+references:
+  - https://attack.mitre.org/techniques/T1047/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1047/T1047.md
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.execution
+  - attack.t1047
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    - Image|endswith: '\wmic.exe'
+    - OriginalFileName: 'wmic.exe'
+  selection_cmd:
+    CommandLine|contains|all:
+      - 'process'
+      - 'call'
+      - 'create'
+  condition: all of selection_*
+falsepositives:
+  - Legacy administration scripts. WMIC is deprecated, so legitimate use should be rare and easy to allow-list.
+level: medium

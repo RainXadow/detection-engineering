@@ -1,0 +1,26 @@
+title: Process Started by the PsExec Service
+id: b38dc5fd-cdf3-4aa3-a45d-bd621a017298
+status: experimental
+description: |
+  Detects a process whose parent is PSEXESVC.exe, meaning it was started remotely through PsExec.
+  PsExec is used by both administrators and ransomware operators to run commands across many hosts.
+references:
+  - https://attack.mitre.org/techniques/T1569/002/
+  - https://attack.mitre.org/techniques/T1021/002/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.lateral-movement
+  - attack.execution
+  - attack.t1021.002
+  - attack.t1569.002
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: '\PSEXESVC.exe'
+  condition: selection
+falsepositives:
+  - Administrators using PsExec. Baseline the admin hosts and accounts that normally use it.
+level: medium

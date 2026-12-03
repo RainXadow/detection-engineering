@@ -1,0 +1,70 @@
+title: Backup, Database or Security Service Stopped From the Command Line
+id: 0e9e3016-4a24-4f85-8337-69a65fb63344
+name: critical_service_stop
+status: experimental
+description: |
+  Base rule for the correlation below: net, sc or taskkill stopping backup, database, mail or security services.
+  Ransomware stops them so that files are not locked and backups cannot interfere.
+references:
+  - https://attack.mitre.org/techniques/T1489/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.impact
+  - attack.t1489
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    Image|endswith:
+      - '\net.exe'
+      - '\net1.exe'
+      - '\sc.exe'
+      - '\taskkill.exe'
+  selection_action:
+    CommandLine|contains:
+      - ' stop '
+      - '/IM '
+      - ' config '
+  selection_target:
+    CommandLine|contains:
+      - 'veeam'
+      - 'backup'
+      - 'sql'
+      - 'vss'
+      - 'acronis'
+      - 'sophos'
+      - 'WinDefend'
+      - 'MsMpEng'
+      - 'Exchange'
+  condition: all of selection_*
+falsepositives:
+  - Maintenance windows and patching scripts that stop SQL or backup services.
+level: low
+---
+title: Many Backup, Database or Security Services Stopped in a Short Time
+id: 87e61829-4a6d-44ed-8ccf-08174fd3c7ca
+status: experimental
+description: |
+  Correlation: three or more such service stops on the same host within five minutes, the typical pattern of a ransomware
+  pre-encryption script.
+references:
+  - https://attack.mitre.org/techniques/T1489/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.impact
+  - attack.t1489
+correlation:
+  type: event_count
+  rules:
+    - critical_service_stop
+  group-by:
+    - Computer
+  timespan: 5m
+  condition:
+    gte: 3
+falsepositives:
+  - Scripted maintenance that stops several services in a row. Exclude by maintenance account.
+level: high

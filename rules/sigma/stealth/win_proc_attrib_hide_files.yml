@@ -1,0 +1,30 @@
+title: Files Hidden With attrib +h +s
+id: 89be7833-b222-4b25-add5-2892bb3711cf
+status: experimental
+description: |
+  Detects attrib.exe setting both the hidden and system attributes, which hides files from Explorer even when
+  "show hidden files" is on. Malware uses it to hide payloads and dropped tools.
+references:
+  - https://attack.mitre.org/techniques/T1564/001/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.stealth
+  - attack.t1564.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    - Image|endswith: '\attrib.exe'
+    - OriginalFileName: 'ATTRIB.EXE'
+  selection_flags:
+    CommandLine|contains|all:
+      - '+h'
+      - '+s'
+  filter_main_desktop_ini:
+    CommandLine|contains: '\desktop.ini'
+  condition: all of selection_* and not 1 of filter_main_*
+falsepositives:
+  - Folder customisation and some installers. Low severity on its own; useful as context during an investigation.
+level: low

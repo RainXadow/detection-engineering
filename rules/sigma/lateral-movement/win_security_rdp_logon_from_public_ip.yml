@@ -1,0 +1,39 @@
+title: RDP Logon From a Public IP Address
+id: e9caa253-e18b-4643-8824-81707a3f0d78
+status: experimental
+description: |
+  Detects a successful RDP logon (4624, logon type 10) from an address outside private, loopback and CGNAT ranges.
+  Exposed RDP is one of the most common initial access vectors for ransomware.
+references:
+  - https://attack.mitre.org/techniques/T1021/001/
+  - https://attack.mitre.org/techniques/T1133/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.lateral-movement
+  - attack.t1021.001
+  - attack.initial-access
+  - attack.t1133
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4624
+    LogonType: 10
+  filter_main_private_ranges:
+    IpAddress|cidr:
+      - '10.0.0.0/8'
+      - '172.16.0.0/12'
+      - '192.168.0.0/16'
+      - '127.0.0.0/8'
+      - '169.254.0.0/16'
+      - '100.64.0.0/10'
+  filter_main_local:
+    IpAddress:
+      - '::1'
+      - '-'
+  condition: selection and not 1 of filter_main_*
+falsepositives:
+  - Hosts that are meant to be reached over the internet through a gateway that does not preserve the client IP.
+level: high

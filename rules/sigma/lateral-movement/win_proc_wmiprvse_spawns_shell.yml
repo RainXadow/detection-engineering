@@ -1,0 +1,35 @@
+title: WMI Provider Host Spawning a Shell or LOLBin
+id: 2fa21008-55aa-46db-8840-839e58b73ad4
+status: experimental
+description: |
+  Detects WmiPrvSE.exe starting cmd, PowerShell, script hosts or LOLBins. Remote WMI execution (wmic /node,
+  Invoke-WmiMethod, Impacket wmiexec, many C2 frameworks) shows up as children of WmiPrvSE.
+references:
+  - https://attack.mitre.org/techniques/T1047/
+  - https://attack.mitre.org/techniques/T1021/003/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.lateral-movement
+  - attack.execution
+  - attack.t1047
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith: '\WmiPrvSE.exe'
+  selection_child:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\mshta.exe'
+      - '\rundll32.exe'
+      - '\regsvr32.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+  condition: all of selection_*
+falsepositives:
+  - Management tools (SCCM, monitoring agents) that run commands through WMI. Baseline by command line.
+level: medium

@@ -1,0 +1,61 @@
+win_proc_impacket_remote_execution:
+  match:
+    - ParentImage: 'C:\Windows\System32\wbem\WmiPrvSE.exe'
+      CommandLine: 'cmd.exe /Q /c whoami 1> \\127.0.0.1\ADMIN$\__1733220000.123 2>&1'
+    - ParentImage: 'C:\Windows\System32\services.exe'
+      CommandLine: 'C:\Windows\system32\cmd.exe /Q /c echo ipconfig ^> \\127.0.0.1\C$\__output 2^>^&1 > %TEMP%\execute.bat'
+  no_match:
+    - ParentImage: 'C:\Windows\explorer.exe'
+      CommandLine: 'cmd.exe /c dir C:\ > C:\temp\out.txt 2>&1'
+
+win_proc_psexec_service_child:
+  match:
+    - ParentImage: 'C:\Windows\PSEXESVC.exe'
+      Image: 'C:\Windows\System32\cmd.exe'
+  no_match:
+    - ParentImage: 'C:\Windows\System32\services.exe'
+      Image: 'C:\Windows\PSEXESVC.exe'
+
+win_proc_wmiprvse_spawns_shell:
+  match:
+    - ParentImage: 'C:\Windows\System32\wbem\WmiPrvSE.exe'
+      Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+  no_match:
+    - ParentImage: 'C:\Windows\System32\wbem\WmiPrvSE.exe'
+      Image: 'C:\Windows\System32\msiexec.exe'
+    - ParentImage: 'C:\Windows\explorer.exe'
+      Image: 'C:\Windows\System32\cmd.exe'
+
+win_security_rdp_logon_from_public_ip:
+  match:
+    - EventID: 4624
+      LogonType: 10
+      IpAddress: '203.0.113.45'
+      TargetUserName: 'administrator'
+  no_match:
+    - EventID: 4624
+      LogonType: 10
+      IpAddress: '10.20.1.15'
+      TargetUserName: 'administrator'
+    - EventID: 4624
+      LogonType: 10
+      IpAddress: '172.20.4.9'
+      TargetUserName: 'anna'
+    - EventID: 4624
+      LogonType: 3
+      IpAddress: '203.0.113.45'
+      TargetUserName: 'anna'
+
+win_security_logon_with_explicit_credentials_netonly:
+  match:
+    - EventID: 4624
+      LogonType: 9
+      LogonProcessName: 'seclogo'
+      AuthenticationPackageName: 'Negotiate'
+      TargetUserName: 'anna'
+  no_match:
+    - EventID: 4624
+      LogonType: 3
+      LogonProcessName: 'NtLmSsp'
+      AuthenticationPackageName: 'NTLM'
+      TargetUserName: 'anna'

@@ -1,0 +1,40 @@
+title: Rclone Used to Copy Data to a Remote
+id: 29b8fa7a-ae95-4827-83a4-f0fbdb699f04
+status: experimental
+description: |
+  Detects Rclone copying or syncing data, including renamed copies recognised by their typical tuning flags.
+  Rclone is the most common tool for data theft before ransomware deployment (MEGA, cloud storage, FTP and other remotes).
+references:
+  - https://attack.mitre.org/techniques/T1567/002/
+  - https://attack.mitre.org/techniques/T1048/
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.exfiltration
+  - attack.t1567.002
+  - attack.t1048
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    - Image|endswith: '\rclone.exe'
+    - OriginalFileName: 'rclone.exe'
+  selection_cmd:
+    CommandLine|contains:
+      - ' copy '
+      - ' sync '
+      - ' move '
+      - ' copyto '
+  selection_flags:
+    CommandLine|contains:
+      - '--transfers'
+      - '--multi-thread-streams'
+      - '--no-check-certificate'
+      - '--ignore-existing'
+      - '--auto-confirm'
+      - '--max-age'
+  condition: selection_cmd and (selection_img or selection_flags)
+falsepositives:
+  - Teams that use Rclone for legitimate backups. Allow-list those hosts and remotes.
+level: high

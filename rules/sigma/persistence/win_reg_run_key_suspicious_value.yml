@@ -1,0 +1,45 @@
+title: Run Key Pointing to a User-Writable Path or Script Interpreter
+id: 3696a54f-1d66-4ad7-9814-8c4af3436cfb
+status: experimental
+description: |
+  Detects a Run or RunOnce registry value that starts something from Temp, Public, ProgramData or Downloads,
+  or that launches a script interpreter. Commodity malware and loaders use this for persistence at logon.
+references:
+  - https://attack.mitre.org/techniques/T1547/001/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1547.001/T1547.001.md
+author: Jesus Luna Garcia
+date: 2026-12-03
+tags:
+  - attack.persistence
+  - attack.t1547.001
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection_key:
+    TargetObject|contains:
+      - '\Software\Microsoft\Windows\CurrentVersion\Run\'
+      - '\Software\Microsoft\Windows\CurrentVersion\RunOnce\'
+      - '\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run\'
+  selection_value:
+    - Details|contains:
+        - '\AppData\Local\Temp\'
+        - '\Users\Public\'
+        - '\ProgramData\'
+        - '\Downloads\'
+        - '%TEMP%'
+        - '%PUBLIC%'
+    - Details|contains:
+        - 'powershell'
+        - 'pwsh'
+        - 'cmd.exe /c'
+        - 'cmd /c'
+        - 'mshta'
+        - 'wscript'
+        - 'cscript'
+        - 'rundll32'
+        - 'regsvr32'
+  condition: all of selection_*
+falsepositives:
+  - Per-machine updaters installed under ProgramData. Allow-list them by the writing process (Image) and value name.
+level: medium
