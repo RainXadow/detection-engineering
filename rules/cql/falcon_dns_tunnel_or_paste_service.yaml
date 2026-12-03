@@ -1,0 +1,28 @@
+id: d513c86c-cd91-4ef6-9e0b-effc8d6641ad
+name: Non-Browser Process Resolving a Tunnelling or Paste Service
+description: |
+  DNS requests for tunnelling services (ngrok, Cloudflare quick tunnels), paste sites and anonymous file-sharing sites,
+  joined to the process that made them and excluding browsers. Malware uses these services for C2, payload hosting and
+  exfiltration because they are trusted domains with valid TLS.
+  False positives: developers using ngrok or Cloudflare tunnels. Allow-list developer hosts.
+author: Jesus Luna Garcia
+date: 2026-12-03
+platform: CrowdStrike Falcon Next-Gen SIEM
+data_source: Falcon EDR - DnsRequest, ProcessRollup2
+type: correlation_rule
+severity: medium
+schedule:
+  frequency: 30m
+  lookback: 35m
+attack:
+  tactics: [command-and-control, exfiltration]
+  techniques: [T1572, T1102, T1567]
+references:
+  - https://attack.mitre.org/techniques/T1572/
+query: |
+  #event_simpleName=DnsRequest event_platform=Win
+  | DomainName=/(\.ngrok\.io|\.ngrok-free\.app|\.ngrok\.app|\.trycloudflare\.com|(^|\.)pastebin\.com|(^|\.)paste\.ee|(^|\.)transfer\.sh|(^|\.)temp\.sh|(^|\.)gofile\.io|(^|\.)file\.io|(^|\.)webhook\.site)$/i
+  | join({#event_simpleName=ProcessRollup2 event_platform=Win}, field=[aid, ContextProcessId], key=[aid, TargetProcessId], include=[ImageFileName, CommandLine, UserName], mode=left)
+  | ImageFileName!=/\\(chrome|msedge|firefox|brave|opera)\.exe$/i
+  | match(file="aid_master_main.csv", field=[aid], include=[ComputerName], strict=false)
+  | groupBy([ComputerName, ImageFileName, DomainName], function=[count(as=queries), min(@timestamp, as=first_seen), collect([CommandLine, UserName], limit=3)])

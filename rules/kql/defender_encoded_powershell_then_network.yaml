@@ -1,0 +1,56 @@
+id: 263bc85a-35f6-4a7c-81a5-14632cca5324
+name: Encoded PowerShell That Connects to a Public IP Within Five Minutes
+description: |
+  Joins Defender for Endpoint process and network events: a PowerShell process started with an encoded command that
+  makes an outbound connection to a public IP within five minutes of starting. The join raises confidence compared with
+  alerting on -EncodedCommand alone, which management tools also use.
+  False positives: management agents that run encoded scripts and contact a cloud service. Filter them by parent
+  process and destination.
+severity: High
+requiredDataConnectors:
+  - connectorId: MicrosoftThreatProtection
+    dataTypes:
+      - DeviceProcessEvents
+      - DeviceNetworkEvents
+queryFrequency: 1h
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Execution
+  - CommandAndControl
+relevantTechniques:
+  - T1059.001
+  - T1071.001
+query: |
+  let encoded_ps = DeviceProcessEvents
+      | where FileName in~ ("powershell.exe", "pwsh.exe")
+      | where ProcessCommandLine matches regex @"(?i)\s[-/](e|ec|en|enc|enco|encod|encode|encoded|encodedcommand)\s+[A-Za-z0-9+/=]{20,}"
+      | project DeviceId, DeviceName, ProcessId, ProcessStart = Timestamp, AccountName, ProcessCommandLine,
+                InitiatingProcessFileName;
+  encoded_ps
+  | join kind=inner (
+      DeviceNetworkEvents
+      | where RemoteIPType == "Public"
+      | project DeviceId, InitiatingProcessId, ConnectionTime = Timestamp, RemoteIP, RemotePort, RemoteUrl
+    ) on DeviceId, $left.ProcessId == $right.InitiatingProcessId
+  | where ConnectionTime between (ProcessStart .. (ProcessStart + 5m))
+  | summarize Destinations = make_set(strcat(RemoteIP, ":", RemotePort, " ", RemoteUrl), 20), FirstConnection = min(ConnectionTime)
+              by DeviceId, DeviceName, AccountName, ProcessId, ProcessStart, InitiatingProcessFileName, ProcessCommandLine
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: DeviceName
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: AccountName
+metadata:
+  author: Jesus Luna Garcia
+  date: 2026-12-03
+  references:
+    - https://attack.mitre.org/techniques/T1059/001/
+    - https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-schema-tables
+version: 1.0.0
+kind: Scheduled

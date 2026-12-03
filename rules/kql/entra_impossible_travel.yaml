@@ -1,0 +1,56 @@
+id: 2cad24b7-e155-48f6-b9de-3369c028a6e2
+name: Entra ID Impossible Travel Between Successful Sign-ins
+description: |
+  Two consecutive successful sign-ins for the same user from different countries, more than 500 km apart, at a speed
+  above 900 km/h. Typical of a stolen session or password used from another country.
+  False positives: VPN and cloud proxy egress points, and IP geolocation errors. Compare the device and user agent of
+  both sign-ins before escalating.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes:
+      - SigninLogs
+queryFrequency: 1h
+queryPeriod: 1d
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - InitialAccess
+relevantTechniques:
+  - T1078.004
+query: |
+  let min_distance_km = 500;
+  let max_speed_kmh = 900;
+  SigninLogs
+  | where ResultType == "0"
+  | extend Lat = toreal(LocationDetails.geoCoordinates.latitude), Lon = toreal(LocationDetails.geoCoordinates.longitude),
+           Country = tostring(LocationDetails.countryOrRegion)
+  | where isnotempty(Lat) and isnotempty(Lon)
+  | project TimeGenerated, UserPrincipalName, IPAddress, Country, Lat, Lon, AppDisplayName, UserAgent
+  | sort by UserPrincipalName asc, TimeGenerated asc
+  | extend PrevUser = prev(UserPrincipalName), PrevTime = prev(TimeGenerated), PrevLat = prev(Lat), PrevLon = prev(Lon),
+           PrevCountry = prev(Country), PrevIP = prev(IPAddress)
+  | where UserPrincipalName == PrevUser and Country != PrevCountry
+  | extend DistanceKm = geo_distance_2points(PrevLon, PrevLat, Lon, Lat) / 1000.0,
+           Hours = datetime_diff("second", TimeGenerated, PrevTime) / 3600.0
+  | extend SpeedKmh = iff(Hours == 0, real(+inf), DistanceKm / Hours)
+  | where DistanceKm > min_distance_km and SpeedKmh > max_speed_kmh
+  | project PrevTime, TimeGenerated, UserPrincipalName, PrevIP, PrevCountry, IPAddress, Country,
+            DistanceKm = round(DistanceKm), SpeedKmh = round(SpeedKmh), AppDisplayName, UserAgent
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: UserPrincipalName
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: IPAddress
+metadata:
+  author: Jesus Luna Garcia
+  date: 2026-12-03
+  references:
+    - https://attack.mitre.org/techniques/T1078/004/
+    - https://learn.microsoft.com/en-us/kusto/query/geo-distance-2points-function
+version: 1.0.0
+kind: Scheduled

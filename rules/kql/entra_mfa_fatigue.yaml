@@ -1,0 +1,58 @@
+id: 87674d52-3529-4d1c-986a-b0e8b26219a7
+name: Entra ID MFA Fatigue - Repeated MFA Failures Followed by Success
+description: |
+  A user gets five or more failed MFA prompts (500121) within ten minutes, followed by a successful sign-in. This is the
+  pattern of MFA fatigue (push bombing): the attacker already has the password and keeps sending prompts until the user
+  approves one.
+  False positives: users with a broken authenticator app or a new phone. Check whether the successful sign-in came from
+  the user's usual location and device.
+severity: High
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes:
+      - SigninLogs
+queryFrequency: 30m
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CredentialAccess
+  - InitialAccess
+relevantTechniques:
+  - T1621
+  - T1078.004
+query: |
+  let threshold = 5;
+  let window = 10m;
+  let mfa_failures = SigninLogs
+      | where ResultType == "500121"
+      | summarize MfaFailures = count(), FailureIPs = make_set(IPAddress, 20), FirstFailure = min(TimeGenerated),
+                  LastFailure = max(TimeGenerated)
+                  by UserPrincipalName, bin(TimeGenerated, window)
+      | where MfaFailures >= threshold;
+  mfa_failures
+  | join kind=inner (
+      SigninLogs
+      | where ResultType == "0"
+      | project SuccessTime = TimeGenerated, UserPrincipalName, SuccessIP = IPAddress,
+                SuccessCountry = tostring(LocationDetails.countryOrRegion), AppDisplayName
+    ) on UserPrincipalName
+  | where SuccessTime between (FirstFailure .. (LastFailure + 30m))
+  | project FirstFailure, LastFailure, SuccessTime, UserPrincipalName, MfaFailures, FailureIPs, SuccessIP, SuccessCountry, AppDisplayName
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: UserPrincipalName
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: SuccessIP
+metadata:
+  author: Jesus Luna Garcia
+  date: 2026-12-03
+  references:
+    - https://attack.mitre.org/techniques/T1621/
+    - https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes
+version: 1.0.0
+kind: Scheduled

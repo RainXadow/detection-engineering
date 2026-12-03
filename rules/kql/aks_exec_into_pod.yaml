@@ -1,0 +1,52 @@
+id: 3dae9fe6-2bfb-4f47-bcba-02b5ad0d53a1
+name: AKS - Interactive Exec Into a Pod by a User
+description: |
+  A user (not a system component) runs kubectl exec or attach against a pod in an AKS cluster, read from the kube-audit
+  diagnostic logs. The query keeps the command from the request URI, the namespace and the source IP. An exec into a
+  production pod gives direct access to application secrets and the pod's service account token.
+  False positives: operators debugging during an incident or change. Expected in dev namespaces; tune with the
+  namespace list.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: AzureKubernetes
+    dataTypes:
+      - AzureDiagnostics
+queryFrequency: 1h
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Execution
+relevantTechniques:
+  - T1609
+query: |
+  // kube-audit must be enabled in the cluster's diagnostic settings (Azure diagnostics mode writes to AzureDiagnostics).
+  let ignored_namespaces = dynamic(["dev", "sandbox"]);
+  AzureDiagnostics
+  | where Category == "kube-audit"
+  | extend log = parse_json(log_s)
+  | where tostring(log.verb) == "create" and tostring(log.objectRef.resource) == "pods"
+      and tostring(log.objectRef.subresource) in ("exec", "attach")
+  | extend User = tostring(log.user.username), Namespace = tostring(log.objectRef.namespace), Pod = tostring(log.objectRef.name),
+           SourceIP = tostring(log.sourceIPs[0]), RequestUri = tostring(log.requestURI),
+           ResponseCode = toint(log.responseStatus.code)
+  | where User !startswith "system:" and Namespace !in (ignored_namespaces)
+  | extend Command = url_decode(strcat_array(extract_all(@"command=([^&]+)", RequestUri), " "))
+  | project TimeGenerated, Cluster = Resource, Namespace, Pod, User, SourceIP, Command, ResponseCode
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: User
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: SourceIP
+metadata:
+  author: Jesus Luna Garcia
+  date: 2026-12-03
+  references:
+    - https://attack.mitre.org/techniques/T1609/
+    - https://learn.microsoft.com/en-us/azure/aks/monitor-aks-reference
+version: 1.0.0
+kind: Scheduled

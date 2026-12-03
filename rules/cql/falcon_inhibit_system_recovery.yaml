@@ -1,0 +1,32 @@
+id: 41e18e68-5685-4a91-83c6-37f9216627e6
+name: Shadow Copies or Recovery Options Deleted
+description: |
+  vssadmin, wmic, PowerShell, wbadmin or bcdedit used to delete shadow copies, the backup catalog or boot recovery.
+  Ransomware does this minutes before encryption, so this rule should page someone.
+  False positives: rare. Backup software uses the VSS API rather than these commands.
+author: Jesus Luna Garcia
+date: 2026-12-03
+platform: CrowdStrike Falcon Next-Gen SIEM
+data_source: Falcon EDR - ProcessRollup2
+type: correlation_rule
+severity: critical
+schedule:
+  frequency: 5m
+  lookback: 10m
+attack:
+  tactics: [impact]
+  techniques: [T1490]
+references:
+  - https://attack.mitre.org/techniques/T1490/
+query: |
+  #event_simpleName=ProcessRollup2 event_platform=Win
+  | case {
+      CommandLine=/vssadmin.*delete\s+shadows/i | technique := "vssadmin delete shadows";
+      CommandLine=/vssadmin.*resize\s+shadowstorage/i | technique := "vssadmin resize shadowstorage";
+      CommandLine=/shadowcopy.*delete/i | technique := "wmic shadowcopy delete";
+      CommandLine=/Win32_ShadowCopy.*Delete/i | technique := "PowerShell Win32_ShadowCopy";
+      CommandLine=/wbadmin.*delete\s+(catalog|systemstatebackup)/i | technique := "wbadmin delete";
+      CommandLine=/bcdedit.*(recoveryenabled\s+no|bootstatuspolicy\s+ignoreallfailures)/i | technique := "bcdedit recovery off";
+    }
+  | match(file="aid_master_main.csv", field=[aid], include=[ComputerName], strict=false)
+  | table([@timestamp, ComputerName, UserName, technique, ParentBaseFileName, CommandLine, aid])

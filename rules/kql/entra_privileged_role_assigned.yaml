@@ -1,0 +1,53 @@
+id: 5af93a99-7e6f-4651-8360-b93c039ad590
+name: Entra ID Privileged Directory Role Assigned
+description: |
+  An account is added, permanently or as eligible through PIM, to a highly privileged Entra ID role such as Global
+  Administrator or Privileged Role Administrator. Attackers who reach an admin account often give a second account the
+  same rights to keep access.
+  False positives: planned role changes. Compare with change tickets and the PIM approval workflow.
+severity: High
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes:
+      - AuditLogs
+queryFrequency: 1h
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - PrivilegeEscalation
+  - Persistence
+relevantTechniques:
+  - T1098.003
+query: |
+  let privileged_roles = dynamic(["Global Administrator", "Privileged Role Administrator", "Privileged Authentication Administrator",
+      "Security Administrator", "Exchange Administrator", "SharePoint Administrator", "Application Administrator",
+      "Cloud Application Administrator", "User Administrator", "Hybrid Identity Administrator", "Conditional Access Administrator"]);
+  AuditLogs
+  | where Category == "RoleManagement" and OperationName in ("Add member to role", "Add eligible member to role")
+  | mv-apply mp = TargetResources[0].modifiedProperties on (
+      where tostring(mp.displayName) == "Role.DisplayName"
+      | extend RoleName = trim('"', tostring(mp.newValue))
+    )
+  | where RoleName in (privileged_roles)
+  | extend TargetAccount = tostring(TargetResources[0].userPrincipalName),
+           Actor = coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName)),
+           ActorIP = tostring(InitiatedBy.user.ipAddress)
+  | project TimeGenerated, OperationName, RoleName, TargetAccount, Actor, ActorIP, Result
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: TargetAccount
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: ActorIP
+metadata:
+  author: Jesus Luna Garcia
+  date: 2026-12-03
+  references:
+    - https://attack.mitre.org/techniques/T1098/003/
+    - https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference
+version: 1.0.0
+kind: Scheduled

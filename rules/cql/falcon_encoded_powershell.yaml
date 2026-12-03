@@ -1,0 +1,27 @@
+id: 4d60b234-b3a9-4762-b690-986137c9518b
+name: Encoded PowerShell Command Line
+description: |
+  PowerShell started with -EncodedCommand (any abbreviation) and a Base64 payload. Attackers encode commands to hide
+  them from casual review and simple string matching.
+  False positives: management agents (SCCM, some RMM tools) that run encoded scripts. Filter by parent process.
+author: Jesus Luna Garcia
+date: 2026-12-03
+platform: CrowdStrike Falcon Next-Gen SIEM
+data_source: Falcon EDR - ProcessRollup2
+type: correlation_rule
+severity: medium
+schedule:
+  frequency: 15m
+  lookback: 20m
+attack:
+  tactics: [execution, stealth]
+  techniques: [T1059.001, T1027.010]
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+query: |
+  #event_simpleName=ProcessRollup2 event_platform=Win
+  | ImageFileName=/\\(powershell|pwsh)\.exe$/i
+  | CommandLine=/\s[-\/](e|ec|en|enc|enco|encod|encode|encoded|encodedcommand)\s+[A-Za-z0-9+\/=]{20,}/i
+  | ParentBaseFileName!=/^ccmexec\.exe$/i
+  | match(file="aid_master_main.csv", field=[aid], include=[ComputerName], strict=false)
+  | table([@timestamp, ComputerName, UserName, ParentBaseFileName, CommandLine, aid, TargetProcessId])

@@ -1,0 +1,29 @@
+id: 2be95ded-17c0-4173-ae6d-ceeaad7d1b30
+name: Third-Party Log Source Stopped Sending Data
+description: |
+  Lists third-party sources ingested into Next-Gen SIEM whose last event is older than two hours. Run over seven days.
+  The host field depends on the parser: observer.hostname is common in ECS-style parsers; change it if yours uses
+  host.name or another field.
+  False positives: decommissioned devices and sources that only log during business hours.
+author: Jesus Luna Garcia
+date: 2026-12-03
+platform: CrowdStrike Falcon Next-Gen SIEM
+data_source: Third-party data (any parser that sets #Vendor)
+type: correlation_rule
+severity: low
+schedule:
+  frequency: 1h
+  lookback: 7d
+attack:
+  tactics: [defense-impairment]
+  techniques: [T1685]
+references:
+  - https://attack.mitre.org/techniques/T1685/
+query: |
+  #Vendor=*
+  | Source := coalesce([observer.hostname, host.name, #event.module])
+  | groupBy([#Vendor, Source], function=[max(@timestamp, as=last_seen), count(as=events)])
+  | now(as=_now)
+  | hours_silent := (_now - last_seen) / 3600000
+  | test(hours_silent > 2)
+  | sort(hours_silent, order=desc)

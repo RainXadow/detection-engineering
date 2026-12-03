@@ -1,0 +1,26 @@
+id: d7955967-9228-443e-9447-5c2b61b7c9af
+name: Office Application Spawning a Shell or LOLBin
+description: |
+  Word, Excel, PowerPoint, Outlook or another Office application starts a shell, script host or LOLBin. This is the
+  usual result of a malicious macro or an exploit in a phishing document.
+  False positives: old add-ins and macros that call cmd.exe. Rare enough to review each one.
+author: Jesus Luna Garcia
+date: 2026-12-03
+platform: CrowdStrike Falcon Next-Gen SIEM
+data_source: Falcon EDR - ProcessRollup2
+type: correlation_rule
+severity: high
+schedule:
+  frequency: 15m
+  lookback: 20m
+attack:
+  tactics: [execution, initial-access]
+  techniques: [T1204.002, T1566.001]
+references:
+  - https://attack.mitre.org/techniques/T1204/002/
+query: |
+  #event_simpleName=ProcessRollup2 event_platform=Win
+  | in(field="ParentBaseFileName", values=["WINWORD.EXE", "EXCEL.EXE", "POWERPNT.EXE", "OUTLOOK.EXE", "MSACCESS.EXE", "MSPUB.EXE", "ONENOTE.EXE"], ignoreCase=true)
+  | ImageFileName=/\\(cmd|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32|certutil|bitsadmin|msbuild)\.exe$/i
+  | match(file="aid_master_main.csv", field=[aid], include=[ComputerName], strict=false)
+  | table([@timestamp, ComputerName, UserName, ParentBaseFileName, ImageFileName, CommandLine, aid])

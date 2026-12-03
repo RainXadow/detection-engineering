@@ -1,0 +1,25 @@
+id: c894bd2b-62cd-433b-bd4e-3db85e88a872
+name: LSASS Dump Through comsvcs.dll MiniDump
+description: |
+  rundll32 calling the comsvcs.dll MiniDump export (also by ordinal #24). The most common living-off-the-land way to
+  dump LSASS memory for offline credential extraction.
+  False positives: none expected.
+author: Jesus Luna Garcia
+date: 2026-12-03
+platform: CrowdStrike Falcon Next-Gen SIEM
+data_source: Falcon EDR - ProcessRollup2
+type: correlation_rule
+severity: critical
+schedule:
+  frequency: 5m
+  lookback: 10m
+attack:
+  tactics: [credential-access]
+  techniques: [T1003.001]
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+query: |
+  #event_simpleName=ProcessRollup2 event_platform=Win
+  | CommandLine=/comsvcs(\.dll)?[\s,"]+(MiniDump|#\+?24)\b/i
+  | match(file="aid_master_main.csv", field=[aid], include=[ComputerName], strict=false)
+  | table([@timestamp, ComputerName, UserName, ParentBaseFileName, ImageFileName, CommandLine, aid])

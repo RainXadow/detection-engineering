@@ -1,0 +1,26 @@
+id: 51bd0a92-1198-4a33-85bb-eeebaf069d6f
+name: Remote Access Software Executed
+description: |
+  Common remote monitoring and management (RMM) tools started on a host. Attackers install them for interactive access
+  that blends in with IT support. Remove the organisation's approved tool from the regex.
+  False positives: the approved RMM tool and users installing remote support software for vendors.
+author: Jesus Luna Garcia
+date: 2026-12-03
+platform: CrowdStrike Falcon Next-Gen SIEM
+data_source: Falcon EDR - ProcessRollup2
+type: correlation_rule
+severity: medium
+schedule:
+  frequency: 30m
+  lookback: 35m
+attack:
+  tactics: [command-and-control]
+  techniques: [T1219]
+references:
+  - https://attack.mitre.org/techniques/T1219/
+  - https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a
+query: |
+  #event_simpleName=ProcessRollup2 event_platform=Win
+  | ImageFileName=/\\(AnyDesk|TeamViewer|ScreenConnect\.ClientService|ScreenConnect\.WindowsClient|AteraAgent|rustdesk|SRService|LogMeIn|tvnserver|Supremo)\.exe$/i
+  | match(file="aid_master_main.csv", field=[aid], include=[ComputerName], strict=false)
+  | groupBy([ComputerName, ImageFileName], function=[count(as=executions), min(@timestamp, as=first_seen), collect([UserName, ParentBaseFileName], limit=5)])

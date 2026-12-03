@@ -1,0 +1,29 @@
+id: 62a12759-9191-4a9b-998a-646067115408
+name: Rare Parent-Child Process Pairs (Hunting)
+description: |
+  Hunting query, not an alert. Stacks parent and child process names over the search window and lists the pairs seen
+  on two hosts or fewer. Rare pairs are a good starting point for finding things no specific rule covers, such as a
+  web server spawning a shell or a renamed tool.
+  Run over 7 to 30 days. Review the top results; expect plenty of rare but harmless software.
+author: Jesus Luna Garcia
+date: 2026-12-03
+platform: CrowdStrike Falcon Next-Gen SIEM
+data_source: Falcon EDR - ProcessRollup2
+type: hunting
+severity: informational
+schedule:
+  frequency: manual
+  lookback: 7d
+attack:
+  tactics: [execution, discovery]
+  techniques: [T1059, T1057]
+references:
+  - https://attack.mitre.org/techniques/T1059/
+query: |
+  #event_simpleName=ProcessRollup2 event_platform=Win
+  | ImageFileName=/(?<ChildFileName>[^\\]+)$/
+  | ChildFileName := lower(ChildFileName)
+  | ParentFileName := lower(ParentBaseFileName)
+  | groupBy([ParentFileName, ChildFileName], function=[count(as=executions), count(aid, distinct=true, as=hosts), collect([CommandLine], limit=3)], limit=max)
+  | test(hosts <= 2)
+  | sort(executions, order=asc, limit=200)

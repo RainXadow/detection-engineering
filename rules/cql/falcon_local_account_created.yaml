@@ -1,0 +1,25 @@
+id: 9ab1abd2-594f-48ea-9819-eae3f79ea292
+name: Local User Created or Added to Administrators With net.exe
+description: |
+  net user /add or net localgroup administrators /add. Attackers create local accounts as a fallback way back in.
+  False positives: build scripts and helpdesk tooling. These should run from known accounts and parents.
+author: Jesus Luna Garcia
+date: 2026-12-03
+platform: CrowdStrike Falcon Next-Gen SIEM
+data_source: Falcon EDR - ProcessRollup2
+type: correlation_rule
+severity: medium
+schedule:
+  frequency: 15m
+  lookback: 20m
+attack:
+  tactics: [persistence]
+  techniques: [T1136.001, T1098]
+references:
+  - https://attack.mitre.org/techniques/T1136/001/
+query: |
+  #event_simpleName=ProcessRollup2 event_platform=Win
+  | ImageFileName=/\\net1?\.exe$/i
+  | CommandLine=/\s(user|localgroup|group)\s.+\s\/add\b/i
+  | match(file="aid_master_main.csv", field=[aid], include=[ComputerName], strict=false)
+  | table([@timestamp, ComputerName, UserName, ParentBaseFileName, CommandLine, aid])

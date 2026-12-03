@@ -1,0 +1,50 @@
+id: b8c36a6f-c120-4d04-9192-037f863793a4
+name: SharePoint or OneDrive Mass File Download Compared With User Baseline
+description: |
+  A user downloads at least 100 files from SharePoint or OneDrive in the last day, and at least five times their daily
+  average over the previous two weeks. Typical of data theft by a departing employee or of an attacker syncing a
+  compromised account's files.
+  False positives: users setting up the OneDrive sync client on a new device, and migrations.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: Office365
+    dataTypes:
+      - OfficeActivity (SharePoint)
+queryFrequency: 1d
+queryPeriod: 15d
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Collection
+  - Exfiltration
+relevantTechniques:
+  - T1213.002
+  - T1530
+query: |
+  let min_files = 100;
+  let ratio = 5.0;
+  let downloads = OfficeActivity
+      | where OfficeWorkload in ("SharePoint", "OneDrive") and Operation in ("FileDownloaded", "FileSyncDownloadedFull");
+  let baseline = downloads
+      | where TimeGenerated between (ago(15d) .. ago(1d))
+      | summarize DailyAvg = count() / 14.0 by UserId;
+  downloads
+  | where TimeGenerated > ago(1d)
+  | summarize Files = count(), Sites = make_set(Site_Url, 20), ClientIPs = make_set(ClientIP, 10) by UserId
+  | join kind=leftouter baseline on UserId
+  | extend DailyAvg = coalesce(DailyAvg, 0.0)
+  | where Files >= min_files and Files >= ratio * DailyAvg
+  | project UserId, Files, DailyAvg = round(DailyAvg, 1), Sites, ClientIPs
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: UserId
+metadata:
+  author: Jesus Luna Garcia
+  date: 2026-12-03
+  references:
+    - https://attack.mitre.org/techniques/T1213/002/
+    - https://learn.microsoft.com/en-us/purview/audit-log-activities
+version: 1.0.0
+kind: Scheduled

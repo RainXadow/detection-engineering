@@ -1,0 +1,50 @@
+id: f612a0fe-793c-45fb-968d-31dbcee0935c
+name: Log Source Stopped Sending Data
+description: |
+  A host that sent Windows Security, Syslog or CEF events during the last seven days has been silent for more than two
+  hours. Logs can stop because an agent broke, a collector filled up or an attacker disabled logging. Either way
+  detections for that host are blind until someone fixes it.
+  False positives: hosts that were decommissioned or are switched off at night. Keep a list of expected-silent hosts.
+severity: Low
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+  - connectorId: Syslog
+    dataTypes:
+      - Syslog
+  - connectorId: CefAma
+    dataTypes:
+      - CommonSecurityLog
+queryFrequency: 1h
+queryPeriod: 7d
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - DefenseEvasion
+relevantTechniques:
+  - T1685
+query: |
+  let silence = 2h;
+  let expected_silent = dynamic([]);  // decommissioned or scheduled-off hosts
+  union isfuzzy=true withsource=SourceTable SecurityEvent, Syslog, CommonSecurityLog
+  | where TimeGenerated > ago(7d)
+  | extend Source = coalesce(Computer, DeviceName, HostName)
+  | where isnotempty(Source) and Source !in (expected_silent)
+  | summarize LastSeen = max(TimeGenerated), EventsLast7d = count() by SourceTable, Source
+  | where LastSeen < ago(silence)
+  | extend HoursSilent = round(datetime_diff("minute", now(), LastSeen) / 60.0, 1)
+  | sort by HoursSilent desc
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: Source
+metadata:
+  author: Jesus Luna Garcia
+  date: 2026-12-03
+  references:
+    - https://attack.mitre.org/techniques/T1685/
+    - https://learn.microsoft.com/en-us/azure/sentinel/monitor-data-connector-health
+version: 1.0.0
+kind: Scheduled

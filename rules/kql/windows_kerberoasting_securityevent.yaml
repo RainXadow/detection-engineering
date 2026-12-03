@@ -1,0 +1,44 @@
+id: 3a2cf8ee-535f-4bd0-8a10-5642ad80e80c
+name: Kerberoasting - One Account Requests RC4 Tickets for Many Services
+description: |
+  Native KQL version of the Sigma correlation in rules/sigma/credential-access (the Kusto backend cannot convert
+  correlations). One account requests RC4 (0x17) service tickets for five or more different services within ten minutes.
+  False positives: vulnerability scanners and legacy applications that only support RC4.
+severity: High
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+queryFrequency: 1h
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CredentialAccess
+relevantTechniques:
+  - T1558.003
+query: |
+  let threshold = 5;
+  SecurityEvent
+  | where EventID == 4769 and TicketEncryptionType == "0x17" and Status == "0x0"
+  | where ServiceName !endswith "$" and ServiceName !~ "krbtgt"
+  | summarize Services = dcount(ServiceName), ServiceList = make_set(ServiceName, 50), SourceIPs = make_set(IpAddress, 10)
+              by TargetUserName, Computer, bin(TimeGenerated, 10m)
+  | where Services >= threshold
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: TargetUserName
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: Computer
+metadata:
+  author: Jesus Luna Garcia
+  date: 2026-12-03
+  references:
+    - https://attack.mitre.org/techniques/T1558/003/
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4769
+version: 1.0.0
+kind: Scheduled

@@ -1,0 +1,55 @@
+id: 229f2ddb-936f-4fd7-9de4-2e5847924405
+name: Entra ID Consent Granted to an App With Mail or File Permissions
+description: |
+  A user or admin consents to an application that asks for mailbox, file or directory permissions. Illicit consent
+  grant attacks trick users into authorising a malicious app, which then reads mail and files through Microsoft Graph
+  without needing the password or MFA again.
+  False positives: approved line-of-business and SaaS apps. Keep an allow-list of known app IDs.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes:
+      - AuditLogs
+queryFrequency: 1h
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CredentialAccess
+  - Persistence
+relevantTechniques:
+  - T1528
+query: |
+  let risky_permissions = dynamic(["Mail.Read", "Mail.ReadWrite", "Mail.Send", "MailboxSettings.ReadWrite",
+      "Files.Read.All", "Files.ReadWrite.All", "Sites.ReadWrite.All", "Directory.ReadWrite.All", "full_access_as_app",
+      "EWS.AccessAsUser.All", "offline_access"]);
+  let allowed_app_ids = dynamic([]);  // add approved application object IDs here
+  AuditLogs
+  | where OperationName == "Consent to application" and Result =~ "success"
+  | extend AppName = tostring(TargetResources[0].displayName), AppObjectId = tostring(TargetResources[0].id),
+           Actor = tostring(InitiatedBy.user.userPrincipalName), ActorIP = tostring(InitiatedBy.user.ipAddress)
+  | where AppObjectId !in (allowed_app_ids)
+  | mv-apply mp = TargetResources[0].modifiedProperties on (
+      where tostring(mp.displayName) in ("ConsentAction.Permissions", "ConsentContext.IsAdminConsent")
+      | summarize Props = make_bag(bag_pack(tostring(mp.displayName), tostring(mp.newValue)))
+    )
+  | extend Permissions = tostring(Props["ConsentAction.Permissions"]), IsAdminConsent = tostring(Props["ConsentContext.IsAdminConsent"])
+  | where Permissions has_any (risky_permissions)
+  | project TimeGenerated, Actor, ActorIP, AppName, AppObjectId, IsAdminConsent, Permissions
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: Actor
+  - entityType: CloudApplication
+    fieldMappings:
+      - identifier: Name
+        columnName: AppName
+metadata:
+  author: Jesus Luna Garcia
+  date: 2026-12-03
+  references:
+    - https://attack.mitre.org/techniques/T1528/
+    - https://learn.microsoft.com/en-us/defender-office-365/detect-and-remediate-illicit-consent-grants
+version: 1.0.0
+kind: Scheduled

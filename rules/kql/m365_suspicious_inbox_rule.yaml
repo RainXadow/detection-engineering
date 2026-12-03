@@ -1,0 +1,57 @@
+id: ac94169a-0bd7-44b1-b3ac-e16bd8b413b4
+name: Exchange Online Inbox Rule That Forwards, Deletes or Hides Mail
+description: |
+  An inbox rule created or changed with PowerShell or OWA that forwards or redirects mail, deletes it, moves it to a
+  folder users rarely open (RSS, Archive, Conversation History) or filters on finance and security keywords. After a
+  mailbox compromise, attackers use these rules to read mail silently and hide replies from the victim (BEC).
+  False positives: users forwarding mail to a personal address (still a data loss concern) and legitimate filing rules
+  on keywords.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: Office365
+    dataTypes:
+      - OfficeActivity (Exchange)
+queryFrequency: 1h
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Collection
+  - DefenseEvasion
+relevantTechniques:
+  - T1114.003
+  - T1564.008
+query: |
+  let keywords = dynamic(["invoice", "payment", "wire", "bank", "password", "security", "hacked", "phish", "suspicious", "helpdesk"]);
+  let hidden_folders = dynamic(["RSS", "RSS Feeds", "RSS Subscriptions", "Archive", "Conversation History", "Junk Email"]);
+  OfficeActivity
+  | where OfficeWorkload == "Exchange" and Operation in~ ("New-InboxRule", "Set-InboxRule")
+  | mv-apply p = todynamic(Parameters) on (
+      summarize Params = make_bag(bag_pack(tostring(p.Name), tostring(p.Value)))
+    )
+  | extend RuleName = tostring(Params.Name), ForwardTo = tostring(Params.ForwardTo), RedirectTo = tostring(Params.RedirectTo),
+           ForwardAsAttachmentTo = tostring(Params.ForwardAsAttachmentTo), DeleteMessage = tostring(Params.DeleteMessage),
+           MoveToFolder = tostring(Params.MoveToFolder),
+           Keywords = strcat(tostring(Params.SubjectContainsWords), " ", tostring(Params.SubjectOrBodyContainsWords), " ", tostring(Params.BodyContainsWords))
+  | where isnotempty(ForwardTo) or isnotempty(RedirectTo) or isnotempty(ForwardAsAttachmentTo)
+       or DeleteMessage =~ "True" or MoveToFolder has_any (hidden_folders) or Keywords has_any (keywords)
+  | project TimeGenerated, UserId, ClientIP, Operation, RuleName, ForwardTo, RedirectTo, ForwardAsAttachmentTo,
+            DeleteMessage, MoveToFolder, Keywords
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: UserId
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: ClientIP
+metadata:
+  author: Jesus Luna Garcia
+  date: 2026-12-03
+  references:
+    - https://attack.mitre.org/techniques/T1114/003/
+    - https://attack.mitre.org/techniques/T1564/008/
+    - https://learn.microsoft.com/en-us/powershell/module/exchange/new-inboxrule
+version: 1.0.0
+kind: Scheduled
